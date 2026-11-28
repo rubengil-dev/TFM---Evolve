@@ -60,6 +60,7 @@ flowchart LR
   app_calculate --> app_schemas
   app_calculate --> app_utils
   app_calculate --> app_validation
+  app_correct --> app_pdf_reader_convert_units
   app_correct --> app_schemas
   app_correct --> app_validation
   app_pdf_reader_extract_values --> app_pdf_reader_convert_units
@@ -68,11 +69,15 @@ flowchart LR
   app_pdf_reader_find_sections --> app_pdf_reader_standardize_names
   app_pdf_reader_pdf_to_table --> app_schemas
   app_pdf_reader_read_patient --> app_pdf_reader_standardize_names
+  app_pdf_reader_read_pdf --> app_pdf_reader_extract_values
+  app_pdf_reader_read_pdf --> app_pdf_reader_pdf_to_table
+  app_pdf_reader_read_pdf --> app_pdf_reader_read_patient
   app_pdf_reader_read_pdf --> app_schemas
   app_pdf_reader_read_pdf --> app_validation
   app_predict --> modeling_s4_biological_age
   app_predict --> modeling_s6_group_years
   app_predict --> utils_provenance
+  app_schemas --> app_pdf_reader_convert_units
   app_utils --> app_schemas
   app_validation --> app_schemas
   app_validation --> app_utils

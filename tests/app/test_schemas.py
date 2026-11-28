@@ -4,6 +4,7 @@
 - Unknown fields refused in everything the browser sends
 - Nothing missing or empty, except what is optional
 - Every lab variable accepted
+- An impossible value only in a unit known for its variable
 - Every error code raised is in the list
 - Result: only known groups; a habit always has its years
 """
@@ -23,7 +24,7 @@ from bioage.config.plausible_ranges import PLAUSIBLE_RANGES
 
 HABITS = {"smoking": "former", "physical_activity": "moderate", "sedentary_hours": 7, "sleep_hours": 7}
 PERSON = {"lab_values": {"glucose": 98}, "sex": "male", "age": 45, "weight": 80, "height": 175}
-ODD = {"variable": "potassium", "text": "45", "unit": "mmol/L", "factor": 1}
+ODD = {"variable": "potassium", "text": "45", "unit": "mmol/L"}
 READING = {"lab_values": {"glucose": 98}, "sex": None, "age": None, "odd": []}
 SENT = [(Person, PERSON), (Habits, HABITS), (OddValue, ODD)]
 RANGES = [
@@ -93,3 +94,14 @@ def test_error_codes_raised_are_in_the_list() -> None:
 def test_result_refuses_unknown_groups_and_habits_without_years(changes: dict) -> None:
     with pytest.raises(ValidationError):
         Result(**{"age": 45, "bio_age": 44.0, "blood": {"sugar": None}, **changes})
+
+
+@pytest.mark.parametrize("unit", ["mEq/L", "mmol/l"])
+def test_odd_value_in_a_known_unit_is_accepted(unit: str) -> None:
+    OddValue(**{**ODD, "unit": unit})
+
+
+@pytest.mark.parametrize("unit", ["mg/dL", "kg", ""])
+def test_odd_value_in_an_unknown_unit_is_refused(unit: str) -> None:
+    with pytest.raises(ValidationError):
+        OddValue(**{**ODD, "unit": unit})

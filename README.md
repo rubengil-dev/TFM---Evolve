@@ -16,8 +16,8 @@ It is not medical advice or a diagnosis.
 - **Privacy:** this is health data; the app processes everything in memory and stores nothing.
 
 ## Status
-- Done: data, preparation, model and the app (questionnaire, result, errors and the backend that calculates).
-- In progress: reading the PDF (until then every PDF gives the same made-up person) and the deployment.
+- Done: data, preparation, model and the app (reading the PDF, questionnaire, result, errors and the backend that calculates).
+- In progress: testing the PDF reader with more labs, and the deployment.
 
 ## How to install and run
 It needs [uv](https://docs.astral.sh/uv/), which installs Python 3.11 and every dependency. From the repository root:

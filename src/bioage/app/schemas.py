@@ -14,9 +14,10 @@ In order of use:
 # Imports
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 from pydantic.fields import FieldInfo
 
+from bioage.app.pdf_reader.convert_units import unit_factor
 from bioage.config.app import BLOOD_GROUPS, HABIT_GROUPS, MODE_LEVELS, ErrorCode
 from bioage.config.model_levels import LabVariable
 from bioage.config.plausible_ranges import PLAUSIBLE_RANGES
@@ -46,12 +47,25 @@ class AppError(Exception):
 
 
 class OddValue(RequestModel):
-    """A value outside its plausible range, as the PDF shows it or as the user corrects it."""
+    """A value outside its plausible range, as the PDF shows it or as the user corrects it, in the unit of the PDF."""
 
     variable: LabVariable
     text: str = Field(pattern=r"^\s*\d+([.,]\d+)?\s*$")  # as the lab writes it, e.g. "4,5"
     unit: str
-    factor: FiniteFloat = Field(gt=0)  # lab unit → model unit; TODO: from the table of the parser
+
+    @model_validator(mode="after")
+    def unit_is_known(self) -> "OddValue":
+        """Refuse a unit the parser does not know for the variable: it could not be converted.
+
+        Returns:
+            The value, if its unit is known.
+
+        Raises:
+            ValueError: If it is not.
+        """
+        if unit_factor(self.variable, self.unit) is None:
+            raise ValueError("unit not known for this variable")
+        return self
 
 
 class Correction(BaseModel):

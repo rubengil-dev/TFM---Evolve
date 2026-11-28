@@ -33,7 +33,7 @@ Lo que no encaje en esta descripción no va aquí. Las decisiones pendientes no 
   - [x] Entrega 03: Machine Learning.
 - [*] **Fase 4, app:** lectura del PDF, pantalla de revisión, cuestionario, resultado y front.
   - [*] Front en React, completo: portada con la elección de modo, preguntas, revisión, carga, errores y resultado, con el diseño visual definitivo. Primero con datos de ejemplo y después conectado al backend.
-  - [x] API: leer el PDF (de momento, una persona inventada) y calcular, conectada al front.
+  - [x] API: leer el PDF y calcular, conectada al front.
   - [x] Elección del modelo: Extras desde 3, o 4 con cuestionario, medido al entrenar.
   - [x] Edad fuera de 18-79: no se calcula, con el error de menor o mayor de edad.
   - [x] Entrega 04: `docs/entregas/04_diseno_frontal_ux.md` con capturas de la app.
@@ -49,10 +49,10 @@ Lo que no encaje en esta descripción no va aquí. Las decisiones pendientes no 
     - [x] Paso 5: leer una fila: valor, unidad y rango; coma o punto; "<5" cuenta como falta; % y absolutos de la fórmula; vitamina D total, o D3 + D2.
     - [x] Paso 6: secciones: lo de orina, heces y otros líquidos no entra; el cociente albúmina/creatinina, solo de la orina.
     - [x] Paso 7: edad (directa, o con la fecha de nacimiento y la de la analítica; si no, se pregunta) y sexo.
-    - [ ] Paso 8: conectar el parser a `read_pdf`, sin la persona inventada.
-    - [ ] Paso 9: unidades de lo corregido desde la tabla; `factor` deja de viajar al front.
+    - [x] Paso 8: conectar el parser a `read_pdf`, sin la persona inventada.
+    - [x] Paso 9: unidades de lo corregido desde la tabla; `factor` deja de viajar al front.
     - [ ] Paso 10: prueba con mis PDFs (valores esperados en `private/`) y de punta a punta en el front.
-  - [x] `POST /api/correct` mínimo, para la v1: el backend convierte lo corregido con el factor y comprueba que ya es posible; si no, se vuelve a preguntar en la misma ventana.
+  - [x] `POST /api/correct` mínimo, para la v1: el backend convierte lo corregido con el factor de su unidad y comprueba que ya es posible; si no, se vuelve a preguntar en la misma ventana.
   - [ ] Pantalla de revisión, solo para los valores que el parser marca como dudosos, y solo si las pruebas del parser muestran que hace falta.
   - [x] Preguntas de sexo y edad, solo si el PDF no las trae.
   - [x] Pantallas de error: PDF ilegible o que no es una analítica, faltan demasiados datos y valor imposible.

@@ -18,8 +18,8 @@ const EXAMPLE_READING: Reading = {
   age: 45,
   sex: null,
   odd: [
-    { variable: 'potassium', text: '9,8', unit: 'mmol/L', factor: 1 },
-    { variable: 'glucose', text: '980', unit: 'mg/dL', factor: 1 },
+    { variable: 'potassium', text: '9,8', unit: 'mmol/L' },
+    { variable: 'glucose', text: '980', unit: 'mg/dL' },
   ],
 }
 

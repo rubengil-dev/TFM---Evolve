@@ -22,19 +22,18 @@ from fastapi.testclient import TestClient
 from bioage.app import api
 from bioage.app.api import app
 from bioage.app.calculate import model_row
-from bioage.app.pdf_reader import read_pdf
-from bioage.app.pdf_reader.read_pdf import EXAMPLE_READING
 from bioage.app.predict import load_bundle, predict_age
 from bioage.app.schemas import Habits, Person
 from bioage.app.utils import max_missing
 from bioage.config.app import BLOOD_GROUPS, HABIT_GROUPS, MAX_AGE, MIN_AGE
 from bioage.config.model_levels import LEVEL_COLUMNS, QUESTIONNAIRE, LabVariable
 from bioage.config.pdf_settings import MAX_PDF_MB
+from made_up import LAB_VALUES, blood_test_pdf
 
-PDF = b"%PDF-1.7\nmade up"
-ODD = {"variable": "potassium", "text": "4,5", "unit": "mmol/L", "factor": 1}
+PDF = blood_test_pdf()
+ODD = {"variable": "potassium", "text": "4,5", "unit": "mmol/L"}
 HABITS = {"smoking": "former", "physical_activity": "moderate", "sedentary_hours": 7, "sleep_hours": 7}
-PERSON = {"lab_values": EXAMPLE_READING.lab_values, "age": 45, "sex": "male", "weight": 80, "height": 175}
+PERSON = {"lab_values": LAB_VALUES, "age": 45, "sex": "male", "weight": 80, "height": 175}
 
 
 @pytest.fixture(scope="module")
@@ -65,14 +64,13 @@ def test_read_needs_a_known_mode(client: TestClient, path: str) -> None:
     assert answer.status_code == 422 and answer.json()["invalid"]
 
 
-def test_read_uses_the_mode(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_read_uses_the_mode(client: TestClient) -> None:
     bundles = {level: load_bundle(level) for level in LEVEL_COLUMNS}
     quick, full = max_missing(bundles, "quick"), max_missing(bundles, "full")
     assert quick < full
-    kept = dict(list(EXAMPLE_READING.lab_values.items())[quick + 1 :])
-    monkeypatch.setattr(read_pdf, "EXAMPLE_READING", EXAMPLE_READING.model_copy(update={"lab_values": kept}))
-    assert client.post("/api/read?mode=quick", content=PDF).json() == {"error": "too_few"}
-    assert client.post("/api/read?mode=full", content=PDF).status_code == 200
+    pdf = blood_test_pdf(dict(list(LAB_VALUES.items())[quick + 1 :]))
+    assert client.post("/api/read?mode=quick", content=pdf).json() == {"error": "too_few"}
+    assert client.post("/api/read?mode=full", content=pdf).status_code == 200
 
 
 @pytest.mark.parametrize(
@@ -84,14 +82,14 @@ def test_read_refuses_what_is_not_a_pdf(client: TestClient, body: bytes) -> None
 
 
 def test_correct_gives_what_is_possible_and_what_is_still_odd(client: TestClient) -> None:
-    sodium = {"variable": "sodium", "text": "1400", "unit": "mmol/L", "factor": 1}
+    sodium = {"variable": "sodium", "text": "1400", "unit": "mEq/L"}
     answer = client.post("/api/correct", json=[ODD, sodium])
     assert answer.status_code == 200
     assert answer.json() == {"lab_values": {"potassium": 4.5}, "odd": [sodium]}
 
 
 @pytest.mark.parametrize(
-    "change", [{"variable": "glucosa"}, {"text": None}, {"text": "4,5,1"}, {"factor": 0}, {"unknown": 1}]
+    "change", [{"variable": "glucosa"}, {"text": None}, {"text": "4,5,1"}, {"unit": "kg"}, {"unknown": 1}]
 )
 def test_correct_refuses_what_is_not_an_odd_value(client: TestClient, change: dict) -> None:
     answer = client.post("/api/correct", json=[{**ODD, **change}])
@@ -116,17 +114,17 @@ def test_answers_change_the_age(client: TestClient) -> None:
 
 
 def test_values_change_the_age(client: TestClient) -> None:
-    assert bio_age(client, lab_values={**EXAMPLE_READING.lab_values, "glucose": 250}) > bio_age(client)
+    assert bio_age(client, lab_values={**LAB_VALUES, "glucose": 250}) > bio_age(client)
 
 
 def test_missing_values_still_give_an_age(client: TestClient) -> None:
-    some = dict(list(EXAMPLE_READING.lab_values.items())[5:])
+    some = dict(list(LAB_VALUES.items())[5:])
     assert 18 < bio_age(client, lab_values=some) < 79
 
 
 def test_one_person_does_not_affect_the_next(client: TestClient) -> None:
     before = bio_age(client)
-    bio_age(client, age=75, sex="female", lab_values={**EXAMPLE_READING.lab_values, "glucose": 250}, habits=HABITS)
+    bio_age(client, age=75, sex="female", lab_values={**LAB_VALUES, "glucose": 250}, habits=HABITS)
     assert bio_age(client) == before
 
 
@@ -165,9 +163,8 @@ def test_age_limits_are_accepted(client: TestClient, age: int) -> None:
 
 
 @pytest.mark.parametrize(("age", "code"), [(MIN_AGE - 1, "too_young"), (MAX_AGE + 1, "too_old")])
-def test_age_of_the_pdf_is_checked(client: TestClient, monkeypatch: pytest.MonkeyPatch, age: int, code: str) -> None:
-    monkeypatch.setattr(read_pdf, "EXAMPLE_READING", EXAMPLE_READING.model_copy(update={"age": age}))
-    assert client.post("/api/read?mode=full", content=PDF).json() == {"error": code}
+def test_age_of_the_pdf_is_checked(client: TestClient, age: int, code: str) -> None:
+    assert client.post("/api/read?mode=full", content=blood_test_pdf(age=age)).json() == {"error": code}
 
 
 @pytest.mark.parametrize(

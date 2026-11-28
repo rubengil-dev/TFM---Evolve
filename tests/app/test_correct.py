@@ -1,6 +1,6 @@
 """Tests: App - Values the user corrected.
 
-- Possible now → in model units, with the factor of its unit; still impossible → odd again, as written
+- Possible now → in model units, with the factor of its unit from the table; still impossible → odd again
 - The lab writes decimals with a comma or a dot
 - Both limits of the range are possible
 """
@@ -10,17 +10,18 @@ import pytest
 
 from bioage.app.correct import correct_values, lab_number
 from bioage.app.schemas import OddValue
+from bioage.config.biomarker_units import LAB_UNITS
 from bioage.config.plausible_ranges import PLAUSIBLE_RANGES
 
 
-def odd(variable: str, text: str, factor: float = 1) -> OddValue:
-    return OddValue(variable=variable, text=text, unit="x", factor=factor)
+def odd(variable: str, text: str, unit: str | None = None) -> OddValue:
+    return OddValue(variable=variable, text=text, unit=unit or LAB_UNITS[variable][0])
 
 
 def test_possible_values_are_in_model_units_and_the_rest_stays_odd() -> None:
     still = odd("sodium", "1400")
-    correction = correct_values([odd("potassium", "4,5"), odd("glucose", "5,5", factor=18), still])
-    assert correction.lab_values == {"potassium": 4.5, "glucose": pytest.approx(99)}
+    correction = correct_values([odd("potassium", "4,5"), odd("glucose", "5,5", "mmol/L"), still])
+    assert correction.lab_values == {"potassium": 4.5, "glucose": pytest.approx(99.088)}
     assert correction.odd == [still]
 
 

@@ -3,10 +3,11 @@
 - `correct_values` : Each corrected value into lab_values if it is possible now, or back to odd.
 - `lab_number`     : Text as a lab writes it ("4,5") → number.
 
-NOTE: Until the parser exists, the unit comes with each value as its factor; then it will come from its table.
+The unit of each value is the one of the PDF, and its factor comes from the table of the parser.
 """
 
 # Imports
+from bioage.app.pdf_reader.convert_units import unit_factor
 from bioage.app.schemas import Correction, OddValue
 from bioage.app.validation import is_possible
 
@@ -20,7 +21,7 @@ def correct_values(odd: list[OddValue]) -> Correction:
     Returns:
         What was corrected and what is still odd.
     """
-    corrected = {value.variable: lab_number(value.text) * value.factor for value in odd}
+    corrected = {value.variable: lab_number(value.text) * unit_factor(value.variable, value.unit) for value in odd}
     possible = {variable: value for variable, value in corrected.items() if is_possible(variable, value)}
     return Correction(lab_values=possible, odd=[value for value in odd if value.variable not in possible])
 

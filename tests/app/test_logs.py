@@ -18,12 +18,11 @@ from fastapi.testclient import TestClient
 from bioage.app import api
 from bioage.app.api import app
 from bioage.app.logs import JsonFormatter, NoMessage, logger
-from bioage.app.pdf_reader import read_pdf
-from bioage.app.pdf_reader.read_pdf import EXAMPLE_READING
 from bioage.app.predict import load_bundle
+from made_up import LAB_VALUES, blood_test_pdf
 
-PDF = b"%PDF-1.7\nmade up"
-PERSON = {"lab_values": EXAMPLE_READING.lab_values, "age": 45, "sex": "male", "weight": 80, "height": 175}
+PDF = blood_test_pdf()
+PERSON = {"lab_values": LAB_VALUES, "age": 45, "sex": "male", "weight": 80, "height": 175}
 FIELDS = {"time", "endpoint", "status", "error", "where", "mode", "level", "model", "missing", "extras", "ms"}
 
 
@@ -54,7 +53,7 @@ def lines(client: TestClient) -> Iterator[list[dict]]:
 
 
 def test_calculate_writes_mode_level_and_counts(client: TestClient, lines: list[dict]) -> None:
-    lab = {**dict(list(EXAMPLE_READING.lab_values.items())[2:]), "ggt": 30}
+    lab = {**dict(list(LAB_VALUES.items())[2:]), "ggt": 30}
     client.post("/api/calculate", json={**PERSON, "lab_values": lab})
     [line] = lines
     assert line["endpoint"] == "calculate" and line["status"] == "ok" and line["error"] is None
@@ -70,9 +69,8 @@ def test_read_writes_the_error_or_the_counts(client: TestClient, lines: list[dic
     assert (lines[1]["status"], lines[1]["missing"], lines[1]["extras"]) == ("ok", 0, 0)
 
 
-def test_too_few_values_are_written(client: TestClient, lines: list[dict], monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(read_pdf, "EXAMPLE_READING", EXAMPLE_READING.model_copy(update={"lab_values": {}}))
-    client.post("/api/read?mode=quick", content=PDF)
+def test_too_few_values_are_written(client: TestClient, lines: list[dict]) -> None:
+    client.post("/api/read?mode=quick", content=blood_test_pdf({"glucose": 98, "sodium": 140}))
     assert lines[0]["error"] == "too_few"
 
 

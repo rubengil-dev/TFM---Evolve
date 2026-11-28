@@ -37,13 +37,11 @@ export type Question = ChoiceQuestion | NumberQuestion
 /** Years a group adds (+) or takes away (−) against a typical person of the same age and sex; null = not in the blood test. */
 export type GroupYears = Record<string, number | null>
 
-/** A value outside what is possible, as the PDF shows it; `text` keeps its decimals, e.g. "9,8". */
+/** A value outside what is possible, as the PDF shows it and in its unit; `text` keeps its decimals, e.g. "9,8". */
 export type OddValue = {
   variable: string
   text: string
   unit: string
-  /** Lab unit → model unit. */
-  factor: number
 }
 
 /** What the backend corrected, in model units, and what is still impossible. */

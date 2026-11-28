@@ -49,6 +49,7 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests"]  # made_up.py: test data shared by several folders
 addopts = "--import-mode=importlib"  # same file name in two test folders
 
 [tool.ruff]
@@ -76,6 +77,9 @@ select = [
     "PTH",  # pathlib instead of os.path
     "SIM",  # simplifications
 ]
+
+[tool.ruff.lint.isort]
+known-first-party = ["bioage", "made_up"]  # made_up: test data in tests/
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
