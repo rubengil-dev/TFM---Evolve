@@ -123,8 +123,11 @@ TFM/
 │       │   │   ├── __init__.py
 │       │   │   ├── read_pdf.py       # Lectura del PDF
 │       │   │   ├── pdf_to_table.py   # PDF → tabla
+│       │   │   ├── find_sections.py  # Secciones de otros líquidos
 │       │   │   ├── standardize_names.py # Nombre → variable
-│       │   │   └── convert_units.py  # Unidad → factor
+│       │   │   ├── convert_units.py  # Unidad → factor
+│       │   │   ├── extract_values.py # Valor de cada biomarcador
+│       │   │   └── read_patient.py   # Edad, sexo y fecha
 │       │   ├── predict.py            # Predicción
 │       │   ├── schemas.py            # Contrato de la API
 │       │   ├── utils.py              # Apoyo a la app

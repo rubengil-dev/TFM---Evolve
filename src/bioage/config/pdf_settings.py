@@ -20,3 +20,27 @@ CELL_SPACES = r"\s{2,}"  # two spaces or more inside a piece: also another cell 
 
 # Scans
 MIN_TEXT_CHARS = 100
+
+# Section titles: one cell, no digits and at most this many words
+MAX_TITLE_WORDS = 8
+
+# White cells: a count matches its % if it is % × leukocytes / 100, give or take this share
+PERCENT_MATCH = 0.1
+
+# Patient: labels before the age, the dates and the sex (regular expressions on plain words, see plain_words)
+AGE_LABEL = r"edad"
+BIRTH_LABEL = r"nacimiento|f(echa)? nac|nacido|nacida"
+ANALYSIS_LABELS = [  # by priority: the day the blood was taken first
+    r"extraccion|toma|obtencion|recogida",
+    r"registro|recepcion|entrada",
+    r"fecha(?! (de )?(nacimiento|nac|emision|impresion|informe|validacion|salida))",
+]
+SEX_LABEL = r"sexo|genero"
+SEX_VALUES = {
+    "hombre": "male", "varon": "male", "masculino": "male", "h": "male", "v": "male",
+    "mujer": "female", "femenino": "female", "f": "female",
+}  # "m" left out: "mujer" or "masculino"
+MONTHS = {  # first three letters of each month
+    "ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6,
+    "jul": 7, "ago": 8, "sep": 9, "set": 9, "oct": 10, "nov": 11, "dic": 12,
+}

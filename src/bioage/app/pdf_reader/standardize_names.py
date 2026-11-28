@@ -7,6 +7,7 @@
 - `is_match`     : Whether lab words match a name by the start of each word.
 - `ruled_out`    : Variables a name rules out: by their own words, and blood ones by fluid words.
 - `normalize`    : Text → words as they are compared.
+- `plain_words`  : Text → words in lowercase, without accents or punctuation.
 """
 
 # Imports
@@ -31,21 +32,32 @@ BRACKETS = re.compile(r"\(([^()]*)\)")
 
 
 def normalize(text: str) -> tuple[str, ...]:
-    """Text → words as they are compared: lowercase, no accents or punctuation, short forms spelled out.
+    """Text → words as they are compared: plain words, without stop or noise words, short forms spelled out.
 
     Args:
         text: E.g. "Concentr. Hb corpuscular media".
 
     Returns:
-        Words, without stop or noise words, e.g. ("concentr", "hemoglobina", "corpuscular", "media").
+        Words, e.g. ("concentr", "hemoglobina", "corpuscular", "media").
+    """
+    return tuple(ALIASES.get(word, word) for word in plain_words(text) if word not in DROPPED_WORDS)
+
+
+def plain_words(text: str) -> list[str]:
+    """Text → its words in lowercase, without accents or punctuation, Greek letters spelled out.
+
+    Args:
+        text: E.g. "γ-GT en suero".
+
+    Returns:
+        Words, e.g. ["gamma", "gt", "en", "suero"].
     """
     text = re.sub(r"[ºª]", "", text.lower())  # "nº": NFKD would make it "no"
     text = unicodedata.normalize("NFKD", text)
     for letter, word in GREEK.items():
         text = text.replace(letter, word)
     text = "".join(char for char in text if not unicodedata.combining(char))
-    words = re.sub(r"[^a-z0-9]+", " ", text).split()
-    return tuple(ALIASES.get(word, word) for word in words if word not in DROPPED_WORDS)
+    return re.sub(r"[^a-z0-9]+", " ", text).split()
 
 
 # Names and words that rule a variable out, as they are compared

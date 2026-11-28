@@ -2,6 +2,7 @@
 
 - UNIT_REWRITES: spellings of one unit → one form ("10³/µL", "103/µl" → "10^3/ul")
 - LAB_UNITS: biomarker → unit of the model, and lab unit → factor (lab value × factor = model value)
+- UREA_PER_UREA_NITROGEN: urea from urea nitrogen
 """
 
 # Rewrites in order: (pattern, replacement), on a unit already lowercase and without spaces
@@ -83,3 +84,6 @@ LAB_UNITS = {
     "phosphorus":           ("mg/dL",           {"mg/dl": 1, "mmol/l": 3.097, "mg/l": 0.1}),
 }
 # fmt: on
+
+# Urea from urea nitrogen (BUN), both in mg/dL: a molecule of urea (60.06 g/mol) has two nitrogens (28.01 g/mol)
+UREA_PER_UREA_NITROGEN = 60.06 / 28.01

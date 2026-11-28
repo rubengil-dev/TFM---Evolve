@@ -4,6 +4,7 @@
 - LAB_NAMES: biomarkers of the model
 - PARSER_NAMES: biomarkers the parser needs to work out others
 - NOT_BLOOD: words of urine, stool and other fluids
+- BLOOD_SECTIONS: words of a section title of blood values
 """
 
 # Words dropped before comparing: they never change what the value is
@@ -132,4 +133,13 @@ PARSER_NAMES = {
 NOT_BLOOD = [
     "orina", "urinario", "urinaria", "uri", "sedimento", "micción", "heces", "fecal", "lcr", "cefalorraquídeo",
     "líquido", "pleural", "ascítico", "sinovial", "peritoneal", "semen", "seminal", "saliva", "sudor",
+    "uroanálisis", "urianálisis", "urocultivo", "coprocultivo", "parásitos",
+]
+
+# Words of a section title of blood values: after one of these, the values are read again
+BLOOD_SECTIONS = [
+    "hematologia", "hemograma", "hematimetria", "hemostasia", "coagulacion", "eritropatologia", "leucocitaria",
+    "bioquimica", "quimica", "suero", "sangre", "plasma", "perfil", "metabolismo", "lipidico", "lipidos",
+    "lipidograma", "enzimas", "iones", "electrolitos", "proteinas", "hierro", "vitaminas", "hormonas", "hormonal",
+    "tiroideo", "tiroidea", "inmunologia", "serologia", "marcadores", "renal", "hepatico", "hepatica",
 ]

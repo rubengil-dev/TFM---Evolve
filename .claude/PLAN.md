@@ -46,9 +46,9 @@ Lo que no encaje en esta descripción no va aquí. Las decisiones pendientes no 
     - [x] Paso 2: diccionario de nombres de cada variable, con exclusiones (lo revisa Rubén).
     - [x] Paso 3: emparejar nombres (normalizar, prefijos solo en nombres de varias palabras, exclusiones).
     - [x] Paso 4: tabla de unidades por variable, con sus variantes y factores (la revisa Rubén).
-    - [ ] Paso 5: leer una fila: valor, unidad y rango; coma o punto; "<5" cuenta como falta; % y absolutos de la fórmula; vitamina D total, o D3 + D2.
-    - [ ] Paso 6: secciones: lo de orina, heces y otros líquidos no entra; el cociente albúmina/creatinina, solo de la orina.
-    - [ ] Paso 7: edad (directa, o con la fecha de nacimiento y la de la analítica; si no, se pregunta) y sexo.
+    - [x] Paso 5: leer una fila: valor, unidad y rango; coma o punto; "<5" cuenta como falta; % y absolutos de la fórmula; vitamina D total, o D3 + D2.
+    - [x] Paso 6: secciones: lo de orina, heces y otros líquidos no entra; el cociente albúmina/creatinina, solo de la orina.
+    - [x] Paso 7: edad (directa, o con la fecha de nacimiento y la de la analítica; si no, se pregunta) y sexo.
     - [ ] Paso 8: conectar el parser a `read_pdf`, sin la persona inventada.
     - [ ] Paso 9: unidades de lo corregido desde la tabla; `factor` deja de viajar al front.
     - [ ] Paso 10: prueba con mis PDFs (valores esperados en `private/`) y de punta a punta en el front.
