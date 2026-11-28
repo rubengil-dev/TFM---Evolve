@@ -168,7 +168,7 @@ TFM/
 ├── .gitattributes                    # Saltos de línea
 ├── .gitignore                        # Archivos fuera de git
 ├── .pre-commit-config.yaml           # Hooks de pre-commit
-├── LICENSE                           # Licencia MIT
+├── LICENSE                           # Licencia AGPL-3.0
 ├── pyproject.toml                    # Proyecto, dependencias y herramientas
 ├── README.md                         # Presentación del proyecto
 └── uv.lock                           # Versiones exactas (uv)

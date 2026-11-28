@@ -3,7 +3,7 @@ name = "bioage"
 version = "0.1.0"
 description = "Biological age calculator from a routine blood test (+ optional questionnaire)"
 readme = "README.md"
-license = "MIT"
+license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
 authors = [{ name = "Rubén Gil" }]
 requires-python = "==3.11.*"

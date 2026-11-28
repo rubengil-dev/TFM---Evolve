@@ -56,4 +56,4 @@ TFM/
 - Biological age is less precise in young people at low risk.
 
 ## License
-[MIT](LICENSE).
+[AGPL-3.0](LICENSE), because the PDF reader (PyMuPDF) is AGPL.
