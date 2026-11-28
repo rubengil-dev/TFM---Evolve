@@ -11,7 +11,7 @@ from typing import get_args
 
 import pytest
 
-from bioage.app.read_pdf import EXAMPLE_READING
+from bioage.app.pdf_reader.read_pdf import EXAMPLE_READING
 from bioage.app.schemas import AppError, Person
 from bioage.app.validation import check_bmi, check_enough, check_lab_values, check_person
 from bioage.config.model_levels import LabVariable

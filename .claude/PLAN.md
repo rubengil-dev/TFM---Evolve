@@ -43,9 +43,9 @@ Lo que no encaje en esta descripción no va aquí. Las decisiones pendientes no 
   - [*] Parser del PDF, con la normalización de nombres y unidades, probado con mis PDFs.
     - [x] Paso 0: rama `feat/pdf-parser` y PyMuPDF.
     - [x] Paso 1: PDF → filas de celdas, con los superíndices recompuestos; un escaneo da `unreadable`.
-    - [*] Paso 2: diccionario de nombres de cada variable, con exclusiones (lo revisa Rubén).
-    - [ ] Paso 3: emparejar nombres (normalizar, prefijos solo en nombres de varias palabras, exclusiones).
-    - [ ] Paso 4: tabla de unidades por variable, con sus variantes y factores (la revisa Rubén).
+    - [x] Paso 2: diccionario de nombres de cada variable, con exclusiones (lo revisa Rubén).
+    - [x] Paso 3: emparejar nombres (normalizar, prefijos solo en nombres de varias palabras, exclusiones).
+    - [x] Paso 4: tabla de unidades por variable, con sus variantes y factores (la revisa Rubén).
     - [ ] Paso 5: leer una fila: valor, unidad y rango; coma o punto; "<5" cuenta como falta; % y absolutos de la fórmula; vitamina D total, o D3 + D2.
     - [ ] Paso 6: secciones: lo de orina, heces y otros líquidos no entra; el cociente albúmina/creatinina, solo de la orina.
     - [ ] Paso 7: edad (directa, o con la fecha de nacimiento y la de la analítica; si no, se pregunta) y sexo.

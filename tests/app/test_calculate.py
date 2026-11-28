@@ -20,8 +20,8 @@ import pandas as pd
 import pytest
 
 from bioage.app.calculate import calculate, choose_level, margin, model_row, one_decimal
+from bioage.app.pdf_reader.read_pdf import EXAMPLE_READING
 from bioage.app.predict import load_bundle, predict_age
-from bioage.app.read_pdf import EXAMPLE_READING
 from bioage.app.schemas import AppError, Person
 from bioage.config.app import BLOOD_GROUPS, EXTRAS_LEVELS, HABIT_GROUPS
 from bioage.config.model_levels import EXTRAS, LEVEL_COLUMNS

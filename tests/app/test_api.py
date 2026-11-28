@@ -19,16 +19,17 @@ from typing import get_args
 import pytest
 from fastapi.testclient import TestClient
 
-from bioage.app import api, read_pdf
+from bioage.app import api
 from bioage.app.api import app
 from bioage.app.calculate import model_row
+from bioage.app.pdf_reader import read_pdf
+from bioage.app.pdf_reader.read_pdf import EXAMPLE_READING
 from bioage.app.predict import load_bundle, predict_age
-from bioage.app.read_pdf import EXAMPLE_READING
 from bioage.app.schemas import Habits, Person
 from bioage.app.utils import max_missing
 from bioage.config.app import BLOOD_GROUPS, HABIT_GROUPS, MAX_AGE, MIN_AGE
 from bioage.config.model_levels import LEVEL_COLUMNS, QUESTIONNAIRE, LabVariable
-from bioage.config.pdf import MAX_PDF_MB
+from bioage.config.pdf_settings import MAX_PDF_MB
 
 PDF = b"%PDF-1.7\nmade up"
 ODD = {"variable": "potassium", "text": "4,5", "unit": "mmol/L", "factor": 1}

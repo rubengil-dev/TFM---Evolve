@@ -119,22 +119,27 @@ TFM/
 │       │   ├── calculate.py          # Cálculo del resultado
 │       │   ├── correct.py            # Valores corregidos
 │       │   ├── logs.py               # Logs sin datos
-│       │   ├── pdf_rows.py           # Filas del PDF
+│       │   ├── pdf_reader/           # Lector del PDF
+│       │   │   ├── __init__.py
+│       │   │   ├── read_pdf.py       # Lectura del PDF
+│       │   │   ├── pdf_to_table.py   # PDF → tabla
+│       │   │   ├── standardize_names.py # Nombre → variable
+│       │   │   └── convert_units.py  # Unidad → factor
 │       │   ├── predict.py            # Predicción
-│       │   ├── read_pdf.py           # Lectura del PDF
 │       │   ├── schemas.py            # Contrato de la API
 │       │   ├── utils.py              # Apoyo a la app
 │       │   └── validation.py         # Comprobaciones
 │       ├── config/
 │       │   ├── __init__.py
 │       │   ├── app.py                # Límites, errores y grupos
+│       │   ├── biomarker_names.py    # Nombres de laboratorio
+│       │   ├── biomarker_units.py    # Unidades de laboratorio
 │       │   ├── corrections.py        # Correcciones CDC
 │       │   ├── gold_columns.py       # Columnas de Gold
 │       │   ├── model_levels.py       # Variables por nivel
 │       │   ├── nhanes_codes.py       # Códigos de cuestionarios
 │       │   ├── paths.py              # Rutas
-│       │   ├── pdf.py                # Lectura del PDF
-│       │   ├── pdf_names.py          # Nombres de laboratorio
+│       │   ├── pdf_settings.py       # Lectura del PDF
 │       │   ├── phenoage.py           # Constantes PhenoAge
 │       │   ├── plausible_ranges.py   # Rangos posibles
 │       │   ├── renames.py            # Renombres

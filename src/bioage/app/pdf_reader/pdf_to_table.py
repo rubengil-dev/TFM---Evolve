@@ -1,9 +1,9 @@
-"""PDF → rows of its tables, each as a list of cells, as they look on the page.
+"""PDF → rows of its tables, each as a list of cells.
 
-- `pdf_rows`       : Rows of every page; a PDF that cannot be opened or has no text (a scan) → unreadable.
+- `pdf_to_table`   : Rows of every page; a scan, a damaged PDF or one with a password → unreadable.
 - `page_pieces`    : Pieces of text of a page, where the PDF puts them.
-- `group_rows`     : Pieces → rows, by the height of their baseline, each row from left to right.
-- `split_cells`    : Pieces of one row → cells: superscripts joined with "^", pieces apart split.
+- `group_rows`     : Pieces → rows, by the height of their baseline.
+- `split_cells`    : Pieces of one row → cells.
 - `is_superscript` : Whether a piece is a superscript of the one before.
 - `is_apart`       : Whether a piece starts another cell.
 - `split_spaces`   : Text of a piece → its parts, where it has two spaces or more.
@@ -17,7 +17,7 @@ from typing import NamedTuple
 import pymupdf
 
 from bioage.app.schemas import AppError
-from bioage.config.pdf import (
+from bioage.config.pdf_settings import (
     CELL_GAP,
     CELL_SPACES,
     MIN_TEXT_CHARS,
@@ -43,7 +43,7 @@ class Piece(NamedTuple):
     text: str
 
 
-def pdf_rows(pdf: bytes) -> list[list[str]]:
+def pdf_to_table(pdf: bytes) -> list[list[str]]:
     """PDF → rows of all its pages, each as its cells.
 
     Args:

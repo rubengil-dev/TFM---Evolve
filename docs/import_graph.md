@@ -10,9 +10,11 @@ flowchart LR
     app_calculate[calculate]
     app_correct[correct]
     app_logs[logs]
-    app_pdf_rows[pdf_rows]
+    app_pdf_reader_convert_units[pdf_reader/convert_units]
+    app_pdf_reader_pdf_to_table[pdf_reader/pdf_to_table]
+    app_pdf_reader_read_pdf[pdf_reader/read_pdf]
+    app_pdf_reader_standardize_names[pdf_reader/standardize_names]
     app_predict[predict]
-    app_read_pdf[read_pdf]
     app_schemas[schemas]
     app_utils[utils]
     app_validation[validation]
@@ -47,8 +49,8 @@ flowchart LR
   app_api --> app_calculate
   app_api --> app_correct
   app_api --> app_logs
+  app_api --> app_pdf_reader_read_pdf
   app_api --> app_predict
-  app_api --> app_read_pdf
   app_api --> app_schemas
   app_api --> app_utils
   app_calculate --> app_predict
@@ -57,12 +59,12 @@ flowchart LR
   app_calculate --> app_validation
   app_correct --> app_schemas
   app_correct --> app_validation
-  app_pdf_rows --> app_schemas
+  app_pdf_reader_pdf_to_table --> app_schemas
+  app_pdf_reader_read_pdf --> app_schemas
+  app_pdf_reader_read_pdf --> app_validation
   app_predict --> modeling_s4_biological_age
   app_predict --> modeling_s6_group_years
   app_predict --> utils_provenance
-  app_read_pdf --> app_schemas
-  app_read_pdf --> app_validation
   app_utils --> app_schemas
   app_validation --> app_schemas
   app_validation --> app_utils

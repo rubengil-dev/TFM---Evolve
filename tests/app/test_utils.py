@@ -14,7 +14,7 @@ from fastapi import Request
 
 from bioage.app.schemas import AppError
 from bioage.app.utils import bmi, body_in_memory, extras_known, max_missing, routine_missing
-from bioage.config.pdf import MAX_PDF_MB
+from bioage.config.pdf_settings import MAX_PDF_MB
 
 LARGEST = MAX_PDF_MB * 1024**2
 

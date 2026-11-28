@@ -1,13 +1,4 @@
-"""How a PDF is accepted and how its text is put back into the rows of its tables.
-
-- File: largest size and how to recognize a PDF
-- Rows: pieces of text whose baselines are this close are on the same row
-- Superscripts: digits smaller and higher than the text before them, and right after it
-- Cells: pieces further apart than this are different columns
-- Scans: least text a PDF must have to be read
-
-Distances in points (1/72 inch), as PyMuPDF gives them.
-"""
+"""Settings of the PDF reader: files it accepts and how it rebuilds their tables (distances in points)."""
 
 # File
 MAX_PDF_MB = 10

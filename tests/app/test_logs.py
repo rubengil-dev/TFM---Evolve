@@ -15,11 +15,12 @@ from collections.abc import Iterator
 import pytest
 from fastapi.testclient import TestClient
 
-from bioage.app import api, read_pdf
+from bioage.app import api
 from bioage.app.api import app
 from bioage.app.logs import JsonFormatter, NoMessage, logger
+from bioage.app.pdf_reader import read_pdf
+from bioage.app.pdf_reader.read_pdf import EXAMPLE_READING
 from bioage.app.predict import load_bundle
-from bioage.app.read_pdf import EXAMPLE_READING
 
 PDF = b"%PDF-1.7\nmade up"
 PERSON = {"lab_values": EXAMPLE_READING.lab_values, "age": 45, "sex": "male", "weight": 80, "height": 175}
