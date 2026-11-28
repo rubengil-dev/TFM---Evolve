@@ -40,9 +40,19 @@ Lo que no encaje en esta descripción no va aquí. Las decisiones pendientes no 
   - [x] IMC imposible: corregir peso y talla en la misma pantalla del ogro.
   - [x] Pregunta de la edad de 10 a 100 años, con el error al contestarla si queda fuera de 18-79.
   - [x] Índice de pantallas: un `?demo=` por pantalla (también preguntas y cargas), listados en `frontend/README.md`.
-  - [/] Parser del PDF, con la normalización de nombres y unidades, probado con mis PDFs.
+  - [*] Parser del PDF, con la normalización de nombres y unidades, probado con mis PDFs.
+    - [x] Paso 0: rama `feat/pdf-parser` y PyMuPDF.
+    - [x] Paso 1: PDF → filas de celdas, con los superíndices recompuestos; un escaneo da `unreadable`.
+    - [*] Paso 2: diccionario de nombres de cada variable, con exclusiones (lo revisa Rubén).
+    - [ ] Paso 3: emparejar nombres (normalizar, prefijos solo en nombres de varias palabras, exclusiones).
+    - [ ] Paso 4: tabla de unidades por variable, con sus variantes y factores (la revisa Rubén).
+    - [ ] Paso 5: leer una fila: valor, unidad y rango; coma o punto; "<5" cuenta como falta; % y absolutos de la fórmula; vitamina D total, o D3 + D2.
+    - [ ] Paso 6: secciones: lo de orina, heces y otros líquidos no entra; el cociente albúmina/creatinina, solo de la orina.
+    - [ ] Paso 7: edad (directa, o con la fecha de nacimiento y la de la analítica; si no, se pregunta) y sexo.
+    - [ ] Paso 8: conectar el parser a `read_pdf`, sin la persona inventada.
+    - [ ] Paso 9: unidades de lo corregido desde la tabla; `factor` deja de viajar al front.
+    - [ ] Paso 10: prueba con mis PDFs (valores esperados en `private/`) y de punta a punta en el front.
   - [x] `POST /api/correct` mínimo, para la v1: el backend convierte lo corregido con el factor y comprueba que ya es posible; si no, se vuelve a preguntar en la misma ventana.
-  - [ ] Unidades de lo corregido desde la tabla del parser; `factor` deja de viajar al front.
   - [ ] Pantalla de revisión, solo para los valores que el parser marca como dudosos, y solo si las pruebas del parser muestran que hace falta.
   - [x] Preguntas de sexo y edad, solo si el PDF no las trae.
   - [x] Pantallas de error: PDF ilegible o que no es una analítica, faltan demasiados datos y valor imposible.

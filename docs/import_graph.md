@@ -10,6 +10,7 @@ flowchart LR
     app_calculate[calculate]
     app_correct[correct]
     app_logs[logs]
+    app_pdf_rows[pdf_rows]
     app_predict[predict]
     app_read_pdf[read_pdf]
     app_schemas[schemas]
@@ -56,6 +57,7 @@ flowchart LR
   app_calculate --> app_validation
   app_correct --> app_schemas
   app_correct --> app_validation
+  app_pdf_rows --> app_schemas
   app_predict --> modeling_s4_biological_age
   app_predict --> modeling_s6_group_years
   app_predict --> utils_provenance

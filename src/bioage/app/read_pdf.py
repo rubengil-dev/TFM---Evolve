@@ -6,7 +6,7 @@ NOTE: Until the parser exists, every PDF gives the same made-up person (EXAMPLE_
 # Imports
 from bioage.app.schemas import AppError, Reading
 from bioage.app.validation import check_age, check_enough
-from bioage.config.app import PDF_MARK, PDF_MARK_WITHIN
+from bioage.config.pdf import PDF_MARK, PDF_MARK_WITHIN
 
 # Sex missing on purpose: the front has to ask for it
 # fmt: off

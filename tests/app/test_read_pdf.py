@@ -11,7 +11,7 @@ import pytest
 from bioage.app import read_pdf
 from bioage.app.read_pdf import EXAMPLE_READING
 from bioage.app.schemas import AppError, OddValue
-from bioage.config.app import PDF_MARK, PDF_MARK_WITHIN
+from bioage.config.pdf import PDF_MARK, PDF_MARK_WITHIN
 
 MOST = 8  # Routine values that can be missing in these tests
 

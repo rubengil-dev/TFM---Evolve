@@ -11,8 +11,9 @@
 from fastapi import Request
 
 from bioage.app.schemas import AppError, Mode
-from bioage.config.app import MAX_PDF_MB, MODE_LEVELS
+from bioage.config.app import MODE_LEVELS
 from bioage.config.model_levels import EXTRAS, ROUTINE_LAB
+from bioage.config.pdf import MAX_PDF_MB
 
 
 def bmi(weight: float, height: float) -> float:

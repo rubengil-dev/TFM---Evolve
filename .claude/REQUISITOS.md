@@ -40,7 +40,9 @@ Se carga siempre, así que si crece demasiado (unas 300 líneas), avísame para 
 
 ### Datos de entrada
 - Usa lo que trae una analítica de rutina española, lo que se pide a menudo (p. ej. vitamina D) y lo que el usuario sabe sin pensar (edad, sexo, peso, talla), siempre que exista en NHANES.
-- Edad y sexo se extraen del PDF si vienen (la edad, de la fecha de nacimiento si no viene directa); si no, se piden como primeras preguntas del cuestionario, solo las que falten. El sexo falta a menudo; la edad, casi nunca.
+- Edad y sexo se extraen del PDF si vienen; si no, se piden como primeras preguntas del cuestionario, solo las que falten. El sexo falta a menudo; la edad, casi nunca.
+- La edad es la que tenía al hacerse la analítica: la que trae el PDF o, si no, la de la fecha de nacimiento hasta la fecha de la analítica. Si no se puede calcular, se pregunta como "¿Cuántos años tenías cuando te hiciste la analítica?". (Rubén, de acuerdo) Descartado: la fecha de hoy si falta la de la analítica, daría una edad falsa.
+- Un valor con "<" o ">" ("<5", ">90") cuenta como valor que falta: la analítica no da el número. (Rubén, de acuerdo) Descartado: quedarse con el límite.
 - La tensión arterial no se usa ni se pregunta: casi nadie la sabe de memoria. (Rubén, de acuerdo)
 - Solo adultos, dentro del rango de edad de los datos de entrenamiento (18 a 79 años). La portada dice "De 18 a 79 años". (Rubén, de acuerdo) Descartado: pop-up al entrar, añade un clic; "para adultos", suena raro y no es verdad.
 - Edad real fuera de 18-79: no se calcula, con el mismo error que a un menor o a un mayor de esas edades: son las que ha visto el modelo y es lo más justo, a petición del profesor. (Rubén, de acuerdo) Descartado: calcular de 16 a 90 años, con la diferencia de quien tiene 18 o 79 sumada a la edad real y un aviso rojo, porque extrapolaba fuera de los datos.

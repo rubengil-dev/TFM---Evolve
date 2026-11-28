@@ -1,7 +1,6 @@
 """Limits, error codes, result groups and margin of the app.
 
 - Ages the app calculates for
-- PDF: largest size and how to recognize it
 - Error codes
 - Groups of variables shown in the result: blood test and habits
 - Level of each mode, with and without Extras, and the one that gives the base error
@@ -16,11 +15,6 @@ from bioage.config.study import AGE_MAX, AGE_MIN
 # Ages the app calculates for: only those the model has seen
 MIN_AGE = AGE_MIN
 MAX_AGE = AGE_MAX
-
-# PDF
-MAX_PDF_MB = 10
-PDF_MARK = b"%PDF-"
-PDF_MARK_WITHIN = 1024  # bytes
 
 # Errors the user is told about
 ErrorCode = Literal["unreadable", "too_few", "impossible", "impossible_bmi", "too_young", "too_old"]

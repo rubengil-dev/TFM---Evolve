@@ -119,6 +119,7 @@ TFM/
 │       │   ├── calculate.py          # Cálculo del resultado
 │       │   ├── correct.py            # Valores corregidos
 │       │   ├── logs.py               # Logs sin datos
+│       │   ├── pdf_rows.py           # Filas del PDF
 │       │   ├── predict.py            # Predicción
 │       │   ├── read_pdf.py           # Lectura del PDF
 │       │   ├── schemas.py            # Contrato de la API
@@ -132,6 +133,8 @@ TFM/
 │       │   ├── model_levels.py       # Variables por nivel
 │       │   ├── nhanes_codes.py       # Códigos de cuestionarios
 │       │   ├── paths.py              # Rutas
+│       │   ├── pdf.py                # Lectura del PDF
+│       │   ├── pdf_names.py          # Nombres de laboratorio
 │       │   ├── phenoage.py           # Constantes PhenoAge
 │       │   ├── plausible_ranges.py   # Rangos posibles
 │       │   ├── renames.py            # Renombres
