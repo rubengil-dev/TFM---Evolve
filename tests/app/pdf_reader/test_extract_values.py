@@ -1,6 +1,7 @@
 """Tests: App - PDF reader - Value of each biomarker (made-up values, in the layouts of real labs).
 
 - Number and unit in one cell or two, flags between them, glued or not; unit converted with its factor
+- A range between number and unit, a number per cell: skipped, if the unit after it is known for the biomarker
 - Only a limit ("<0.2") → missing; unknown or missing unit → no factor (doubtful)
 - Blood values not read from sections of other fluids; the albumin/creatinine ratio, yes; the first one wins
 - White cells: the count if it has a known unit, or if it is its % of the leukocytes; else from the %;
@@ -40,6 +41,27 @@ def value_of(rows: list[list[str]], variable: str) -> tuple[float, float | None]
 )
 def test_number_and_unit_in_any_layout(row: list[str]) -> None:
     assert value_of([row], "glucose") == (90, 1)
+
+
+@pytest.mark.parametrize(
+    ("row", "variable", "number"),
+    [
+        (["Hematíes", "5,5", "4.3", "5.6", "·10^6/µl"], "erythrocytes", 5.5),
+        (["GGT", "20,0", "60", "UI/l"], "ggt", 20.0),
+        (["GPT (ALT)", "42", ">", "5", "41", "UI/l"], "alt", 42),
+    ],
+)
+def test_unit_after_a_range_in_cells_of_its_own(row: list[str], variable: str, number: float) -> None:
+    assert value_of([row], variable) == (number, 1)
+
+
+def test_unit_after_more_numbers_than_a_range_is_not_taken() -> None:
+    assert value_of([["Glucosa", "90", "70", "110", "95", "mg/dl"]], "glucose") == (90, None)
+
+
+def test_percent_of_another_column_is_not_the_unit_of_a_count() -> None:
+    rows = [LEUKOCYTES, ["Neutrófilos", "4.20", "60.0", "%"]]
+    assert value_of(rows, "neutrophils") == (4.20, 1)
 
 
 def test_unit_converted_with_its_factor() -> None:
