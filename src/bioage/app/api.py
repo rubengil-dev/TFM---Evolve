@@ -28,8 +28,8 @@ from fastapi.responses import JSONResponse, Response
 from bioage.app.calculate import calculate, choose_level
 from bioage.app.correct import correct_values
 from bioage.app.logs import crash_place, note, setup_logs, write_line
+from bioage.app.pdf_reader.read_pdf import read_pdf
 from bioage.app.predict import load_bundle
-from bioage.app.read_pdf import read_pdf
 from bioage.app.schemas import AppError, Correction, Mode, OddValue, Person, Reading, Result
 from bioage.app.utils import body_in_memory, extras_known, max_missing, routine_missing
 from bioage.config.model_levels import LEVEL_COLUMNS

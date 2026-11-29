@@ -15,6 +15,10 @@ GOLD = DATA / "03_gold"
 # Trained models
 TRAINED_MODELS = ROOT / "models"
 
+# Real blood tests (out of git) and the values checked by hand in each one
+REAL_PDFS = ROOT / "private"
+REAL_PDF_VALUES = REAL_PDFS / "values"
+
 # Outputs
 BRONZE_MANIFEST = BRONZE / "manifest.csv"
 SILVER_RAW = SILVER / "silver_raw.parquet"

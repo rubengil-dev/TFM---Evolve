@@ -51,7 +51,8 @@ def mermaid() -> str:
     folders = sorted({module.split(".")[0] for module in imports if "." in module})
     for folder in folders:
         lines.append(f"  subgraph {folder}")
-        lines += [f"    {node(m)}[{m.split('.')[1]}]" for m in sorted(imports) if m.startswith(folder + ".")]
+        inside = [m for m in sorted(imports) if m.startswith(folder + ".")]
+        lines += [f"    {node(m)}[{m.split('.', 1)[1].replace('.', '/')}]" for m in inside]  # "pdf_reader/read_pdf"
         lines.append("  end")
     lines += [f"  {node(m)}[{m}]" for m in sorted(imports) if "." not in m and m != "config"]
     lines += [f"  {node(m)} --> {node(t)}" for m in sorted(imports) for t in sorted(imports[m] - {"config"})]

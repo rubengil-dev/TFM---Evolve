@@ -33,16 +33,30 @@ Lo que no encaje en esta descripción no va aquí. Las decisiones pendientes no 
   - [x] Entrega 03: Machine Learning.
 - [*] **Fase 4, app:** lectura del PDF, pantalla de revisión, cuestionario, resultado y front.
   - [*] Front en React, completo: portada con la elección de modo, preguntas, revisión, carga, errores y resultado, con el diseño visual definitivo. Primero con datos de ejemplo y después conectado al backend.
-  - [x] API: leer el PDF (de momento, una persona inventada) y calcular, conectada al front.
+  - [x] API: leer el PDF y calcular, conectada al front.
   - [x] Elección del modelo: Extras desde 3, o 4 con cuestionario, medido al entrenar.
   - [x] Edad fuera de 18-79: no se calcula, con el error de menor o mayor de edad.
   - [x] Entrega 04: `docs/entregas/04_diseno_frontal_ux.md` con capturas de la app.
   - [x] IMC imposible: corregir peso y talla en la misma pantalla del ogro.
   - [x] Pregunta de la edad de 10 a 100 años, con el error al contestarla si queda fuera de 18-79.
   - [x] Índice de pantallas: un `?demo=` por pantalla (también preguntas y cargas), listados en `frontend/README.md`.
-  - [/] Parser del PDF, con la normalización de nombres y unidades, probado con mis PDFs.
-  - [x] `POST /api/correct` mínimo, para la v1: el backend convierte lo corregido con el factor y comprueba que ya es posible; si no, se vuelve a preguntar en la misma ventana.
-  - [ ] Unidades de lo corregido desde la tabla del parser; `factor` deja de viajar al front.
+  - [*] Parser del PDF, con la normalización de nombres y unidades, probado con mis PDFs.
+    - [x] Paso 0: rama `feat/pdf-parser` y PyMuPDF.
+    - [x] Paso 1: PDF → filas de celdas, con los superíndices recompuestos; un escaneo da `unreadable`.
+    - [x] Paso 2: diccionario de nombres de cada variable, con exclusiones (lo revisa Rubén).
+    - [x] Paso 3: emparejar nombres (normalizar, prefijos solo en nombres de varias palabras, exclusiones).
+    - [x] Paso 4: tabla de unidades por variable, con sus variantes y factores (la revisa Rubén).
+    - [x] Paso 5: leer una fila: valor, unidad y rango; coma o punto; "<5" cuenta como falta; % y absolutos de la fórmula; vitamina D total, o D3 + D2.
+    - [x] Paso 6: secciones: lo de orina, heces y otros líquidos no entra; el cociente albúmina/creatinina, solo de la orina.
+    - [x] Paso 7: edad (directa, o con la fecha de nacimiento y la de la analítica; si no, se pregunta) y sexo.
+    - [x] Paso 8: conectar el parser a `read_pdf`, sin la persona inventada.
+    - [x] Paso 9: unidades de lo corregido desde la tabla; `factor` deja de viajar al front.
+    - [*] Paso 10: prueba con los 5 PDFs digitales, cotejados a mano con su imagen (hecho), y de punta a punta en el front.
+    - [x] Test de regresión: lo cotejado a mano de cada PDF real, en `private/values/`.
+    - [x] Un PDF que no es una analítica da `unreadable`; una analítica sin nuestros valores, `too_few`.
+    - [x] Valores que faltan, calculados desde su pareja con fórmulas exactas.
+    - [x] Revisión completa del parser: huecos, duplicidades y tests que sobran, con sus arreglos (rama `fix/read-pdf`).
+  - [x] `POST /api/correct` mínimo, para la v1: el backend convierte lo corregido con el factor de su unidad y comprueba que ya es posible; si no, se vuelve a preguntar en la misma ventana.
   - [ ] Pantalla de revisión, solo para los valores que el parser marca como dudosos, y solo si las pruebas del parser muestran que hace falta.
   - [x] Preguntas de sexo y edad, solo si el PDF no las trae.
   - [x] Pantallas de error: PDF ilegible o que no es una analítica, faltan demasiados datos y valor imposible.
@@ -56,11 +70,10 @@ Lo que no encaje en esta descripción no va aquí. Las decisiones pendientes no 
   - [x] Línea "De 18 a 79 años" en la portada.
   - [x] Logs de la app en JSON, sin nada del usuario: petición, modo, nivel, resultado, código de error, cuántos valores faltan y tiempo.
   - [x] Librerías del stack en `pyproject.toml` y README al día; la del PDF entra con el parser.
-  - [ ] Revisión completa de todos los textos de todas las pantallas, también las de error. Lo último, con la app acabada.
 - [ ] **Fase 5, despliegue:** web pública en un hosting gratuito *(se afina al llegar)*
-- [ ] **Fase 6, MLOps:** versionado de datos y de modelos; los tests, la CI y la trazabilidad ya están hechos en la fase 3. Va después de la Entrega 04, salvo que el profesor lo pida antes *(se afina al llegar)*
+- [ ] **Fase 6, textos:** revisión completa de todos los textos de todas las pantallas, también las de error, con la app ya desplegada.
+- [ ] **Fase 7, MLOps:** versionado de datos y de modelos; los tests, la CI y la trazabilidad ya están hechos en la fase 3. Va después de la Entrega 04, salvo que el profesor lo pida antes *(se afina al llegar)*
   - [/] DVC para los datos y el pipeline: una etapa por paso, llamando al código actual; los modelos siguen en git y DVC solo anota su huella; la descarga no se borra al repetir. Es el versionado de datos que pide el máster: liga cada modelo a sus datos y detecta cambios en los ficheros de la CDC. Al añadirlo, quitar `code_version` de `utils/provenance.py`: DVC ya anota la huella del código.
   - [/] MLflow: una función de registro llamada desde los notebooks y desde el paso del modelo, sin tocar la evaluación. Hoy los resultados solo viven en las salidas de los notebooks.
-  - [ ] En los textos de los notebooks, "Base" pasa a "Routine" y las cifras escritas se ponen al día con la reejecución de noviembre (C-index, controles de edad, ±0,85 → ±1,05 al reentrenar).
-  - [ ] Documentación final: horizonte del riesgo (10 años), población de referencia, un ejemplo de entrada y salida y qué es "edad equivalente".
-  - [ ] Entrega final.
+  - [x] En los textos de los notebooks, "Base" pasa a "Routine" y las cifras escritas, al día con sus salidas.
+  - [ ] Entrega final: exponer la app.

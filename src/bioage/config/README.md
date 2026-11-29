@@ -14,4 +14,10 @@ Files within this folder contain internal configuration.
 - `plausible_ranges.py` : Removes data artifacts (not illness data).
 - `phenoage.py`         : PhenoAge published constants and units.
 
+PDF reader (`app/pdf_reader/`):
+
+- `pdf_settings.py`     : Files it accepts and how it rebuilds their tables.
+- `biomarker_names.py`  : Names a lab gives to each biomarker.
+- `biomarker_units.py`  : Units of each biomarker and their factors.
+
 NOTE: To keep hand-aligned tables, ruff does not format this folder.

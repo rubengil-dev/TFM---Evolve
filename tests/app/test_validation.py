@@ -11,15 +11,15 @@ from typing import get_args
 
 import pytest
 
-from bioage.app.read_pdf import EXAMPLE_READING
 from bioage.app.schemas import AppError, Person
 from bioage.app.validation import check_bmi, check_enough, check_lab_values, check_person
 from bioage.config.model_levels import LabVariable
 from bioage.config.plausible_ranges import PLAUSIBLE_RANGES
+from made_up import LAB_VALUES
 
-ROUTINE_LAB = list(EXAMPLE_READING.lab_values)
+ROUTINE_LAB = list(LAB_VALUES)
 MOST = 5  # Routine values that can be missing in these tests
-PERSON = {"lab_values": EXAMPLE_READING.lab_values, "sex": "male", "age": 45, "weight": 80, "height": 175}
+PERSON = {"lab_values": LAB_VALUES, "sex": "male", "age": 45, "weight": 80, "height": 175}
 
 
 @pytest.mark.parametrize("variable", get_args(LabVariable))

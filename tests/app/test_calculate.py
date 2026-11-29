@@ -21,14 +21,14 @@ import pytest
 
 from bioage.app.calculate import calculate, choose_level, margin, model_row, one_decimal
 from bioage.app.predict import load_bundle, predict_age
-from bioage.app.read_pdf import EXAMPLE_READING
 from bioage.app.schemas import AppError, Person
 from bioage.config.app import BLOOD_GROUPS, EXTRAS_LEVELS, HABIT_GROUPS
 from bioage.config.model_levels import EXTRAS, LEVEL_COLUMNS
+from made_up import LAB_VALUES
 
 HABITS = {"smoking": "former", "physical_activity": "intense", "sedentary_hours": 9, "sleep_hours": 6.5}
 BUNDLES = {level: load_bundle(level) for level in LEVEL_COLUMNS}
-LAB = EXAMPLE_READING.lab_values
+LAB = LAB_VALUES
 PERSON = {"lab_values": LAB, "sex": "female", "age": 52, "weight": 80, "height": 175}
 
 

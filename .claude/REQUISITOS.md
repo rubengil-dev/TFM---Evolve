@@ -40,11 +40,14 @@ Se carga siempre, así que si crece demasiado (unas 300 líneas), avísame para 
 
 ### Datos de entrada
 - Usa lo que trae una analítica de rutina española, lo que se pide a menudo (p. ej. vitamina D) y lo que el usuario sabe sin pensar (edad, sexo, peso, talla), siempre que exista en NHANES.
-- Edad y sexo se extraen del PDF si vienen (la edad, de la fecha de nacimiento si no viene directa); si no, se piden como primeras preguntas del cuestionario, solo las que falten. El sexo falta a menudo; la edad, casi nunca.
+- Edad y sexo se extraen del PDF si vienen; si no, se piden como primeras preguntas del cuestionario, solo las que falten. El sexo falta a menudo; la edad, casi nunca.
+- La edad es la que tenía al hacerse la analítica: la que trae el PDF o, si no, la de la fecha de nacimiento hasta la fecha de la analítica. Si no se puede calcular, se pregunta como "¿Cuántos años tenías cuando te hiciste la analítica?". (Rubén, de acuerdo) Descartado: la fecha de hoy si falta la de la analítica, daría una edad falsa.
+- Un valor con "<" o ">" ("<5", ">90") cuenta como valor que falta: la analítica no da el número. (Rubén, de acuerdo) Descartado: quedarse con el límite.
 - La tensión arterial no se usa ni se pregunta: casi nadie la sabe de memoria. (Rubén, de acuerdo)
 - Solo adultos, dentro del rango de edad de los datos de entrenamiento (18 a 79 años). La portada dice "De 18 a 79 años". (Rubén, de acuerdo) Descartado: pop-up al entrar, añade un clic; "para adultos", suena raro y no es verdad.
 - Edad real fuera de 18-79: no se calcula, con el mismo error que a un menor o a un mayor de esas edades: son las que ha visto el modelo y es lo más justo, a petición del profesor. (Rubén, de acuerdo) Descartado: calcular de 16 a 90 años, con la diferencia de quien tiene 18 o 79 sumada a la edad real y un aviso rojo, porque extrapolaba fuera de los datos.
 - Solo se admiten PDFs: cualquier otro archivo da el error de "No puedo leer este PDF".
+- Solo analíticas en castellano: una en otro idioma se lee hasta donde coincidan los nombres, sin aviso de idioma. (Rubén, de acuerdo) Descartado: nombres en catalán; un aviso de idioma, exige un error nuevo y la de catalán comparte muchos nombres.
 - Errores (PDF ilegible o que no es una analítica, faltan demasiados datos, valor imposible confirmado, menor de 18, mayor de 79, sin conexión con el servidor): pantalla propia al estilo de la portada, con el título grande ("No puedo / calcular tu edad"), el icono en un círculo debajo, la explicación y qué puede hacer el usuario en texto gris, sin viñetas ni recuadro, "Subir otro PDF" (o "Reintentar" si el servidor no responde, sin perder las respuestas) y "Volver al inicio". (Rubén, de acuerdo) Descartado: aviso en la portada, en móvil se pasa por alto; tarjeta con borde rosa; viñetas en recuadros.
 - Si el servidor responde con un error que no sabe explicar, la pantalla ofrece "Subir otro PDF" y no "Reintentar", que volvería a fallar; "Reintentar" queda para cuando no responde (sin conexión o el hosting despertando). (Claude, autónomo)
 - Valor imposible: justo después de leer el PDF sale una ventana que muestra el valor y deja corregirlo en la misma casilla, con el botón o tocándola, con los mismos decimales con que lo da el laboratorio, o confirmarlo. Si lo corregido sigue siendo imposible, se vuelve a preguntar en la misma ventana. Si se confirma, no se calcula: pantalla de error con "Si el valor es real, acude a un médico con urgencia" en una franja amarilla como la del aviso, con texto negro y un triángulo de alerta. Si hay varios, salen todos en la misma ventana, uno debajo de otro. (Rubén, de acuerdo) Descartado: uno detrás de otro; al final, sobre el resultado difuminado, haría contestar las preguntas para nada.
@@ -64,6 +67,7 @@ Siempre:
 - Edad biológica fuera de 18-79: por debajo de 18, "menos de 18"; de 79 a 90, el número con la nota "orientativo"; por encima de 90, "más de 90". (Rubén, de acuerdo)
 - Una tabla fija, igual para todos, con los grupos que la gente entiende: vitaminas y minerales, azúcar, glóbulos rojos, defensas (con un escudo), hígado, riñón, peso (IMC) y otros (HDL, LDH y lo que no explica ningún grupo). Cada fila dice cuántos años suma o resta frente a una persona típica de su edad y sexo, sin ± ni signo: la columna y el color ya lo dicen. Se parte en dos columnas, "te quitan años" y "te suman años", cada una ordenada por valor absoluto de mayor a menor; los grupos sin datos van en una línea aparte. (Rubén, de acuerdo) Descartado: los mejores y peores parámetros de cada persona, la tabla cambiaría de un usuario a otro; porcentajes por órgano, escala inventada
 - Aviso de que no es consejo médico ni diagnóstico. No se dan recomendaciones (suplementos, tratamientos…), solo observaciones de los datos.
+- Ni la edad ni la tabla de grupos deben parecer el estado de un órgano ni una recomendación (lo pide el profesor): por eso no hay mensaje de "ve al médico" cuando la edad sale muy por encima. (Rubén, de acuerdo) Descartado: recomendar comentarlo con el médico a partir de 10 años por encima; los textos de la tabla, con la revisión final de textos.
 - Aviso asimétrico: salir por encima es señal para consultar, pero salir bien no significa estar sano. De momento no se muestra: la franja amarilla ya avisa y Rubén no quiere más mensajes. (Rubén, en desacuerdo)
 
 Cuando se hace el cuestionario:
@@ -76,8 +80,6 @@ Diseño del resultado:
 - Al final, compartir (en el móvil) y descargar el resultado como imagen, sin texto adjunto. La imagen enseña el recuadro entero con margen alrededor y las células por detrás y por los lados, y el logo con "BioAge" abajo a la derecha, fuera del recuadro, como marca de agua; se crea en el navegador, sin subir nada. (Rubén, de acuerdo) Descartado: "calcular otra vez"; texto pequeño de aviso bajo las tablas, ya lo hace la franja amarilla.
 - Iconos anatómicos de Healthicons para hígado y riñón; gota para glóbulos rojos, escudo para defensas, diamante para vitaminas y minerales, un montoncito de azúcar, "kg" para el peso y tres puntos para otros.
 
-Cuando la edad biológica está 10 o más años por encima de la real (haya o no cuestionario):
-- [pendiente: si se recomienda comentarla con el médico y con qué frase; Rubén lo consulta con el profesor. De momento, sin mensaje.]
 
 ## Experiencia de uso
 - La UX tiene prioridad sobre afinar el modelo: el modelo es fácil de iterar, y una UX mal planteada obliga a rehacerla.
