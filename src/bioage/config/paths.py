@@ -12,8 +12,12 @@ BRONZE = DATA / "01_bronze"
 SILVER = DATA / "02_silver"
 GOLD = DATA / "03_gold"
 
-# Trained models, one file per level (in git: the app needs them)
+# Trained models
 TRAINED_MODELS = ROOT / "models"
+
+# Real blood tests (out of git) and the values checked by hand in each one
+REAL_PDFS = ROOT / "private"
+REAL_PDF_VALUES = REAL_PDFS / "values"
 
 # Outputs
 BRONZE_MANIFEST = BRONZE / "manifest.csv"

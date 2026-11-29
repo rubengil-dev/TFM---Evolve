@@ -1,13 +1,13 @@
 [project]
 name = "bioage"
 version = "0.1.0"
-description = "Biological age calculator from a routine blood test (EVOLVE master's thesis)"
+description = "Biological age calculator from a routine blood test (+ optional questionnaire)"
 readme = "README.md"
-license = "MIT"
+license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
 authors = [{ name = "Rubén Gil" }]
 requires-python = "==3.11.*"
-# App: only what a saved model needs to load and predict (tests/test_config.py checks it)
+# App: only what a saved model needs to load and predict (tests/utils/test_provenance.py checks it)
 dependencies = [
     "joblib==1.6.0",
     "numpy==2.4.6",
@@ -18,8 +18,14 @@ dependencies = [
 ]
 
 [dependency-groups]
-# Tests: what CI installs on top of the app dependencies
-test = ["pytest==9.2.0"]
+# Web: server of the app; apart from the dependencies because a model does not depend on it
+web = [
+    "fastapi==0.165.0",
+    "pymupdf==1.26.6",
+    "uvicorn==0.54.0",
+]
+# Tests: what CI installs on top of the app dependencies (httpx: requests to the server in tests)
+test = [{ include-group = "web" }, "httpx==0.28.1", "pytest==9.2.0"]
 # Lint: what the CI lint job installs, without the project
 lint = ["ruff==0.17.5"]
 # Analysis: data pipeline, training and notebooks
@@ -43,7 +49,8 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = ["tests"]  # made_up.py: test data shared by several folders
+addopts = "--import-mode=importlib"  # same file name in two test folders
 
 [tool.ruff]
 line-length = 120
@@ -71,13 +78,16 @@ select = [
     "SIM",  # simplifications
 ]
 
+[tool.ruff.lint.isort]
+known-first-party = ["bioage", "made_up"]  # made_up: test data in tests/
+
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D"]
 "src/bioage/config/*.py" = ["E501"]  # hand-aligned tables, some rows are long
-"src/bioage/models/s3_algorithms.py" = ["N803"]  # X: argument name of the scikit-learn interface
+"src/bioage/modeling/s3_algorithms.py" = ["N803"]  # X: argument name of the scikit-learn interface
 
 [tool.ruff.lint.flake8-annotations]
 allow-star-arg-any = true

@@ -1,0 +1,34 @@
+{
+    "routine": {
+        "healthy_young": 22.8511,
+        "typical_middle": 43.9192,
+        "unhealthy_old": 86.8901,
+        "partial_data": 60.7793,
+        "age_sex_only": 48.2235,
+        "older_than_79": 80.8964
+    },
+    "extras": {
+        "healthy_young": 23.8269,
+        "typical_middle": 49.6716,
+        "unhealthy_old": 99.4989,
+        "partial_data": 62.9693,
+        "age_sex_only": 50.4167,
+        "older_than_79": 87.6118
+    },
+    "questionnaire": {
+        "healthy_young": 18.4415,
+        "typical_middle": 44.0,
+        "unhealthy_old": 95.3673,
+        "partial_data": 60.3084,
+        "age_sex_only": 48.7365,
+        "older_than_79": 80.1469
+    },
+    "full": {
+        "healthy_young": 20.6474,
+        "typical_middle": 50.6283,
+        "unhealthy_old": 105.0905,
+        "partial_data": 61.7856,
+        "age_sex_only": 49.7153,
+        "older_than_79": 87.0809
+    }
+}
