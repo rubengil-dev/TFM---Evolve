@@ -17,7 +17,7 @@ Lo que no encaje en esta descripción no va aquí. Librerías y versiones, coman
 # Contenido
 
 ## Stack
-- **Python 3.11:** la soportan todas las librerías y tiene soporte hasta 2027. Descartado: 3.14, demasiado nueva.
+- **Python 3.12:** antes era 3.11, pero Vercel solo admite 3.12 o superior; con las mismas versiones de librerías, los modelos dan las mismas edades. (Rubén, de acuerdo) Descartado: 3.14, demasiado nueva; que el modelo ignore la versión de Python, dejaría 3.11 en local y 3.12 en producción.
 - **uv:** entorno y dependencias, con `uv.lock` en git. Las dependencias del proyecto son solo las de la app (lo que necesita un modelo guardado para predecir) y el análisis va en el grupo `dev`, para que el hosting gratuito no instale las librerías de entrenamiento. Todo fijado con `==`, porque un modelo guardado solo se carga bien con las mismas versiones. Antes había dos `requirements` mantenidos a mano y un test que comparaba sus versiones; con un solo lock ya no pueden divergir. (Rubén, de acuerdo)
 - **FastAPI y uvicorn, en un grupo aparte (`web`)** y no en las dependencias del proyecto: cada modelo guarda las versiones de esas dependencias y, con FastAPI dentro, actualizar la web obligaría a reentrenar. (Claude, autónomo)
 - **NHANES continuo 1999-2018** con la mortalidad pública enlazada hasta 2019: los datos de entrenamiento, descargados como una lista cerrada de ficheros verificada contra el catálogo de la CDC. Descartado: NHANES III, con métodos de laboratorio y formato distintos; mortalidad hasta 2022, de acceso restringido.

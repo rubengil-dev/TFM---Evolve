@@ -9,7 +9,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # App: Python with the app dependencies and the web group, without the analysis libraries
-FROM python:3.11-slim
+FROM python:3.12-slim
 COPY --from=ghcr.io/astral-sh/uv:0.13.5 /uv /bin/uv
 
 # Spaces runs the container as the user 1000

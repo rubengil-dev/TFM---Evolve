@@ -20,7 +20,7 @@ It is not medical advice or a diagnosis.
 - In progress: testing the PDF reader with more labs, and the deployment.
 
 ## How to install and run
-It needs [uv](https://docs.astral.sh/uv/), which installs Python 3.11 and every dependency. From the repository root:
+It needs [uv](https://docs.astral.sh/uv/), which installs Python 3.12 and every dependency. From the repository root:
 
 ```bash
 uv sync

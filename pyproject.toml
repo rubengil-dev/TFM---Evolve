@@ -6,7 +6,7 @@ readme = "README.md"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
 authors = [{ name = "Rubén Gil" }]
-requires-python = "==3.11.*"
+requires-python = "==3.12.*"
 # App: only what a saved model needs to load and predict (tests/utils/test_provenance.py checks it)
 dependencies = [
     "joblib==1.6.0",
