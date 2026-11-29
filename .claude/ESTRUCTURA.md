@@ -178,9 +178,11 @@ TFM/
 │           ├── step_info.py          # Guardado y resúmenes
 │           └── validation.py         # Validación de Gold
 ├── tests/                            # replica src/
+├── .dockerignore                     # Fuera de la imagen
 ├── .gitattributes                    # Saltos de línea
 ├── .gitignore                        # Archivos fuera de git
 ├── .pre-commit-config.yaml           # Hooks de pre-commit
+├── Dockerfile                        # Imagen para Spaces
 ├── LICENSE                           # Licencia AGPL-3.0
 ├── pyproject.toml                    # Proyecto, dependencias y herramientas
 ├── README.md                         # Presentación del proyecto

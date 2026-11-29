@@ -39,7 +39,7 @@ Lo que no encaje en esta descripción no va aquí. Las decisiones pendientes no 
   - [x] Entrega 04: `docs/entregas/04_diseno_frontal_ux.md` con capturas de la app.
 - [*] **Fase 5, despliegue:** web pública en Hugging Face Spaces con Docker.
   - [x] FastAPI sirve el React compilado: una sola URL, probada en local sin Docker.
-  - [ ] Dockerfile para Spaces: compila el front, instala la app desde el repo con el grupo `web` (así encuentra `models/`, que se busca desde la ruta de `paths.py`) y arranca uvicorn en el puerto 7860.
+  - [x] Dockerfile para Spaces: compila el front, instala la app desde el repo con el grupo `web` (así encuentra `models/`, que se busca desde la ruta de `paths.py`) y arranca uvicorn en el puerto 7860.
   - [ ] Primera subida al Space, con el comando que lanzo yo, y prueba de la URL pública con un PDF real desde el móvil.
   - [ ] Letra pequeña: ajustar "no se guarda nada" si el proxy de Hugging Face guarda las IPs.
 - [ ] **Fase 6, textos:** revisión completa de todos los textos de todas las pantallas, también las de error, con la app ya desplegada.

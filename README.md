@@ -35,6 +35,8 @@ uv run uvicorn bioage.app.api:app
 - Tests that need `data/` are skipped if it does not exist; the rest run with what is in git.
 - The project dependencies are only what the app needs to load a model and predict; the web server is in the `web` group and the analysis and training libraries are in the `dev` group.
 
+The `Dockerfile` builds the image deployed on Hugging Face Spaces: it builds the web interface and serves it with the backend on port 7860. To try it locally: `docker build -t bioage .` and `docker run -p 7860:7860 bioage`, then open http://localhost:7860.
+
 To check the code before committing, install the hooks once with `uv run pre-commit install`.
 
 ## Structure
