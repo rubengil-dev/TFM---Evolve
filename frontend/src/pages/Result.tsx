@@ -1,4 +1,5 @@
-/** Result screen: biological age with its margin, the gap to the real age, the tables of years and share / download. */
+/** Result screen: biological age with its margin, the gap to the real age, the tables of years, a note that it comes
+ * from the risk, and share / download. */
 
 import { IconInfoCircle } from '@tabler/icons-react'
 import { useRef } from 'react'
@@ -15,6 +16,7 @@ const LOWEST_AGE = DATA_MIN_AGE
 const HIGHEST_AGE = 90
 // Margin from which the result gets a note asking for caution (years)
 const CAUTION_MARGIN = 5
+const RISK_TEXT = 'No mido tu edad: calculo tu riesgo de mortalidad y lo traduzco a la edad de alguien con ese mismo riesgo'
 
 export default function Result({ result }: Props) {
   const { age, bio_age, margin } = result
@@ -34,10 +36,7 @@ export default function Result({ result }: Props) {
           <Gap age={age} bio_age={bio_age} /> que tu edad real
         </p>
         {roundMargin >= CAUTION_MARGIN && (
-          <p className="mx-auto mt-3 flex w-fit max-w-sm items-center gap-2 rounded-2xl border border-line bg-line/20 px-3 py-2 text-left text-xs text-moss">
-            <IconInfoCircle aria-hidden="true" size={16} className="shrink-0" />
-            Este resultado es menos preciso de lo normal: tómalo con más precaución
-          </p>
+          <GreyNote text="Este resultado es menos preciso de lo normal: tómalo con más precaución" className="mt-3" />
         )}
         {bio_age > DATA_MAX_AGE && bio_age <= HIGHEST_AGE && (
           <p className="mt-2 text-center text-xs text-moss">Orientativo: por encima de {DATA_MAX_AGE} años hay pocos datos</p>
@@ -45,10 +44,22 @@ export default function Result({ result }: Props) {
 
         <YearsTable title="Tu analítica" groups={BLOOD_GROUPS} years={result.blood} />
         {result.habits && <YearsTable title="Tus hábitos" groups={HABIT_GROUPS} years={result.habits} />}
+        <GreyNote text={RISK_TEXT} className="mt-8" />
       </div>
 
       <ShareButtons cardRef={cardRef} />
     </main>
+  )
+}
+
+function GreyNote({ text, className }: { text: string; className: string }) {
+  return (
+    <p
+      className={`mx-auto flex w-fit max-w-sm items-center gap-2 rounded-2xl border border-line bg-line/20 px-3 py-2 text-left text-xs text-moss ${className}`}
+    >
+      <IconInfoCircle aria-hidden="true" size={16} className="shrink-0" />
+      {text}
+    </p>
   )
 }
 
