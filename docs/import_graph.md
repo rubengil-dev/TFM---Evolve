@@ -69,6 +69,7 @@ flowchart LR
   app_pdf_reader_extract_values --> app_pdf_reader_estimate_missing
   app_pdf_reader_extract_values --> app_pdf_reader_find_sections
   app_pdf_reader_extract_values --> app_pdf_reader_standardize_names
+  app_pdf_reader_extract_values --> app_validation
   app_pdf_reader_find_sections --> app_pdf_reader_standardize_names
   app_pdf_reader_pdf_to_table --> app_schemas
   app_pdf_reader_read_patient --> app_pdf_reader_standardize_names

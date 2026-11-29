@@ -55,7 +55,7 @@ Lo que no encaje en esta descripción no va aquí. Las decisiones pendientes no 
     - [x] Test de regresión: lo cotejado a mano de cada PDF real, en `private/values/`.
     - [x] Un PDF que no es una analítica da `unreadable`; una analítica sin nuestros valores, `too_few`.
     - [x] Valores que faltan, calculados desde su pareja con fórmulas exactas.
-    - [ ] Revisión completa del parser: huecos, duplicidades y tests que sobran.
+    - [x] Revisión completa del parser: huecos, duplicidades y tests que sobran, con sus arreglos (rama `fix/read-pdf`).
   - [x] `POST /api/correct` mínimo, para la v1: el backend convierte lo corregido con el factor de su unidad y comprueba que ya es posible; si no, se vuelve a preguntar en la misma ventana.
   - [ ] Pantalla de revisión, solo para los valores que el parser marca como dudosos, y solo si las pruebas del parser muestran que hace falta.
   - [x] Preguntas de sexo y edad, solo si el PDF no las trae.
@@ -70,11 +70,10 @@ Lo que no encaje en esta descripción no va aquí. Las decisiones pendientes no 
   - [x] Línea "De 18 a 79 años" en la portada.
   - [x] Logs de la app en JSON, sin nada del usuario: petición, modo, nivel, resultado, código de error, cuántos valores faltan y tiempo.
   - [x] Librerías del stack en `pyproject.toml` y README al día; la del PDF entra con el parser.
-  - [ ] Revisión completa de todos los textos de todas las pantallas, también las de error. Lo último, con la app acabada.
 - [ ] **Fase 5, despliegue:** web pública en un hosting gratuito *(se afina al llegar)*
-- [ ] **Fase 6, MLOps:** versionado de datos y de modelos; los tests, la CI y la trazabilidad ya están hechos en la fase 3. Va después de la Entrega 04, salvo que el profesor lo pida antes *(se afina al llegar)*
+- [ ] **Fase 6, textos:** revisión completa de todos los textos de todas las pantallas, también las de error, con la app ya desplegada.
+- [ ] **Fase 7, MLOps:** versionado de datos y de modelos; los tests, la CI y la trazabilidad ya están hechos en la fase 3. Va después de la Entrega 04, salvo que el profesor lo pida antes *(se afina al llegar)*
   - [/] DVC para los datos y el pipeline: una etapa por paso, llamando al código actual; los modelos siguen en git y DVC solo anota su huella; la descarga no se borra al repetir. Es el versionado de datos que pide el máster: liga cada modelo a sus datos y detecta cambios en los ficheros de la CDC. Al añadirlo, quitar `code_version` de `utils/provenance.py`: DVC ya anota la huella del código.
   - [/] MLflow: una función de registro llamada desde los notebooks y desde el paso del modelo, sin tocar la evaluación. Hoy los resultados solo viven en las salidas de los notebooks.
-  - [ ] En los textos de los notebooks, "Base" pasa a "Routine" y las cifras escritas se ponen al día con la reejecución de noviembre (C-index, controles de edad, ±0,85 → ±1,05 al reentrenar).
-  - [ ] Documentación final: horizonte del riesgo (10 años), población de referencia, un ejemplo de entrada y salida y qué es "edad equivalente".
-  - [ ] Entrega final.
+  - [x] En los textos de los notebooks, "Base" pasa a "Routine" y las cifras escritas, al día con sus salidas.
+  - [ ] Entrega final: exponer la app.

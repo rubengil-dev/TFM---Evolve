@@ -2,11 +2,13 @@
 
 - `extract_values` : Rows → value of each biomarker the PDF has, or that its pair gives.
 - `row_readings`   : Rows → every reading of each biomarker, in order, blood ones only outside other fluids.
+- `split_name`     : Row whose first cell is a name and its value ("Glucosa 95 mg/dL") → name and cells after it.
 - `cell_readings`  : Cells after the name → numbers with their unit.
 - `split_number`   : Cell → sign, number and what follows ("<5.0 mg/L" → "<", "5.0", "mg/L"); not ranges or units.
 - `unit_of`        : Unit of a number: in its cell, or in the next one.
 - `unit_after`     : Cells after a number → its unit, skipping flags ("H", "*").
 - `is_unit`        : Whether a text looks like a unit.
+- `known_unit`     : Unit as the table knows it: as written, or else without the flags or range after it.
 - `first_value`    : Readings of a biomarker → the first one, unless it is only a limit ("<5").
 - `white_cell`     : Readings of a white cell type → its count, from the count or from its % and the leukocytes.
 - `is_count_of`    : Whether a count is the % of the leukocytes.
@@ -24,6 +26,7 @@ from bioage.app.pdf_reader.convert_units import unit_factor
 from bioage.app.pdf_reader.estimate_missing import estimate_missing
 from bioage.app.pdf_reader.find_sections import fluid_rows
 from bioage.app.pdf_reader.standardize_names import URINE_VARIABLES, match_name
+from bioage.app.validation import is_possible
 from bioage.config.biomarker_names import LAB_NAMES
 from bioage.config.biomarker_units import LAB_UNITS, UREA_PER_UREA_NITROGEN
 from bioage.config.pdf_settings import PERCENT_MATCH
@@ -34,6 +37,10 @@ FLAGS = {"*", "h", "l", "a", "b", "↑", "↓", "alto", "bajo"}
 NUMBER = re.compile(r"^\s*[*↑↓]?\s*([<>≤≥]?)\s*(\d+(?:[.,]\d+)*)\s*(.*)$")  # "* 7.5": out of range
 RANGE = re.compile(r"^\s*[<>≤≥]?\s*\d[\d.,]*\s*-\s*\d")  # "3.5 - 7.2"
 POWERS = {"10", "103", "106", "109", "1012"}  # "103/µl" is a unit
+SIGNS = ("<", ">", "≤", "≥")
+FLAG_WORDS = "|".join(sorted((flag for flag in FLAGS if flag.isalpha()), key=len, reverse=True))
+TRAILING_MARK = re.compile(rf"\s*(?:\([^()]*\)|[*↑↓]|(?<!\S)(?:{FLAG_WORDS}))\s*$", re.IGNORECASE)  # "H", "(70-110)"
+NUMBER_START = re.compile(r"(?<=\s)[*↑↓<>≤≥]?\d")  # where a value may start inside the cell of the name
 
 
 class LabReading(NamedTuple):
@@ -67,7 +74,8 @@ def extract_values(rows: list[list[str]]) -> dict[str, LabValue]:
 
     Returns:
         Biomarker of the model → its value; missing ones, and those given only as a limit, left out.
-        A missing one is worked out from its pair if the PDF has it (estimate_missing).
+        A missing one is worked out from its pair if the PDF has it (estimate_missing), only from possible values:
+        an impossible one goes to the user, and a pair with it would give a wrong value.
     """
     readings = row_readings(rows)
     found = {variable: first_value(variable, readings.get(variable, [])) for variable in LAB_UNITS}
@@ -76,7 +84,12 @@ def extract_values(rows: list[list[str]]) -> dict[str, LabValue]:
         values[cell] = white_cell(cell, readings.get(cell, []), values.get("leukocytes"))
     values["vitamin_d"] = vitamin_d(values)
     values["urea"] = urea(values)
-    known = {variable: value.number * value.factor for variable, value in values.items() if value and value.factor}
+    in_model = {variable: value.number * value.factor for variable, value in values.items() if value and value.factor}
+    known = {
+        variable: value
+        for variable, value in in_model.items()
+        if variable not in PLAUSIBLE_RANGES or is_possible(variable, value)
+    }
     for variable, value in estimate_missing(known).items():
         if not values.get(variable) or values[variable].factor is None:
             values[variable] = derived(variable, value)
@@ -95,9 +108,37 @@ def row_readings(rows: list[list[str]]) -> dict[str, list[LabReading]]:
     readings: dict[str, list[LabReading]] = {}
     for row, in_fluid in fluid_rows(rows):
         variable = match_name(row[0])
+        name, cells = row[0], row[1:]
+        if not variable and (split := split_name(row)):
+            variable, name, cells = split
         if variable and (variable in URINE_VARIABLES or not in_fluid):
-            readings.setdefault(variable, []).extend(cell_readings(row[1:], "%" in row[0]))
+            readings.setdefault(variable, []).extend(cell_readings(cells, "%" in name))
     return readings
+
+
+def split_name(row: list[str]) -> tuple[str, str, list[str]] | None:
+    """Row whose first cell holds the name and its value ("Glucosa 95 mg/dL") → variable, name and cells after it.
+
+    Tried only when the first cell is not a name. It is cut before each number, longest name first
+    ("Vitamina D 25 OH 30 ng/mL" → "Vitamina D 25 OH"), and a cut counts only if its value has a unit known
+    for the variable, or is a %: a note ("Glucosa 70 a 110") is not taken for a value.
+
+    Args:
+        row: Cells of the row.
+
+    Returns:
+        Variable, name and cells from the value on; or None.
+    """
+    cell = row[0]
+    for start in reversed([found.start() for found in NUMBER_START.finditer(cell)]):
+        variable = match_name(cell[:start])
+        if not variable or cell[:start].rstrip().endswith(SIGNS):  # "Vitamina D < 20": a limit, not a value
+            continue
+        name, cells = cell[:start], [cell[start:], *row[1:]]
+        readings = cell_readings(cells, "%" in name)
+        if readings and (readings[0].is_percent or unit_factor(variable, readings[0].unit or "") is not None):
+            return variable, name, cells
+    return None
 
 
 def cell_readings(cells: list[str], is_percent_row: bool) -> list[LabReading]:
@@ -197,14 +238,37 @@ def first_value(variable: str, readings: list[LabReading]) -> LabValue | None:
     if not readings or readings[0].sign:
         return None
     first = readings[0]
-    unit = first.unit or ""
+    unit = known_unit(variable, first.unit or "")
     return LabValue(variable, first.text, unit, unit_factor(variable, unit))
+
+
+def known_unit(variable: str, unit: str) -> str:
+    """Unit as the table knows it: as the lab writes it, or else without the flags or range after it.
+
+    Only tried when the unit as written is unknown, so a unit well written is never touched:
+    "mg/dL H" → "mg/dL", but "g/L" stays "g/L".
+
+    Args:
+        variable: Biomarker.
+        unit: Unit as the lab writes it.
+
+    Returns:
+        The unit without its marks if that one is known; else the unit as written.
+    """
+    if unit_factor(variable, unit) is not None:
+        return unit
+    cleaned = unit
+    while (shorter := TRAILING_MARK.sub("", cleaned, count=1)) != cleaned:
+        cleaned = shorter
+    return cleaned if cleaned and unit_factor(variable, cleaned) is not None else unit
 
 
 def white_cell(variable: str, readings: list[LabReading], leukocytes: LabValue | None) -> LabValue | None:
     """Readings of a white cell type → its count: the count if the PDF has it, else its % × leukocytes / 100.
 
-    A count without a unit is accepted only if it is its % of the leukocytes (Boadilla writes neither unit).
+    A count without a unit is accepted only if it is its % of the leukocytes (Boadilla writes neither unit),
+    and one with a unit unknown for it gives way to its % ("3,6 G/L" and "60 %": 60 % of the leukocytes).
+    Impossible leukocytes are not used: the count would be as wrong as them.
 
     Args:
         variable: Neutrophils, lymphocytes or monocytes.
@@ -216,9 +280,14 @@ def white_cell(variable: str, readings: list[LabReading], leukocytes: LabValue |
     """
     readings = [reading for reading in readings if not reading.sign]
     total = leukocytes.number * leukocytes.factor if leukocytes and leukocytes.factor else None
+    if total is not None and not is_possible("leukocytes", total):
+        total = None  # % × a wrong total would be a wrong count, and the user never sees the leukocytes
     with_unit = [reading for reading in readings if reading.unit and not reading.is_percent]
-    if with_unit:
-        return first_value(variable, with_unit)
+    with_known_unit = [
+        reading for reading in with_unit if unit_factor(variable, known_unit(variable, reading.unit)) is not None
+    ]
+    if with_known_unit:
+        return first_value(variable, with_known_unit)
     percents = [reading for reading in readings if reading.is_percent]
     unknown = [reading for reading in readings if not reading.unit and not reading.is_percent]
     if total:
@@ -228,7 +297,9 @@ def white_cell(variable: str, readings: list[LabReading], leukocytes: LabValue |
             return LabValue(variable, matched.text, LAB_UNITS[variable][0], 1)
         if percents:
             return derived(variable, to_number(percents[0].text) * total / 100)
-    return LabValue(variable, unknown[0].text, "", None) if unknown else None
+    if unknown:
+        return LabValue(variable, unknown[0].text, "", None)
+    return first_value(variable, with_unit) if with_unit else None
 
 
 def is_count_of(count: LabReading, percent: LabReading, leukocytes: float) -> bool:

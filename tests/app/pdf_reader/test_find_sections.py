@@ -30,6 +30,8 @@ def test_fluid_section_until_next_blood_title() -> None:
     [
         (["HEMATOLOGÍA"], "blood"),
         (["Hemograma"], "blood"),
+        (["INMUNOQUÍMICA"], "blood"),
+        (["Endocrinología"], "blood"),
         (["BIOQUIMICA GENERAL (Tecnología química seca/líquida)"], "blood"),
         (["SISTEMÁTICO DE ORINA"], "fluid"),
         (["Sedimento"], "fluid"),

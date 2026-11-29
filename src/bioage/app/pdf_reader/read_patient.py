@@ -3,7 +3,7 @@
 - `read_patient`  : Rows → age, sex and date of the blood test; None for what it lacks.
 - `find_age`      : Age written in the PDF ("Edad: 22 años").
 - `find_date`     : First date after a label ("Fecha de nacimiento: 17/Jun/2003").
-- `find_sex`      : Sex written in the PDF ("Sexo: Mujer"), or None if it is not clear.
+- `find_sex`      : Sex written in the PDF ("Sexo: Mujer"), or None if it is not clear; not from a note of both sexes.
 - `to_date`       : Day, month and year as written → date.
 - `years_between` : Whole years from one date to another.
 """
@@ -16,7 +16,10 @@ from typing import NamedTuple
 from bioage.app.pdf_reader.standardize_names import plain_words
 from bioage.config.pdf_settings import AGE_LABEL, ANALYSIS_LABELS, BIRTH_LABEL, MONTHS, SEX_LABEL, SEX_VALUES
 
-DATE = re.compile(r"\b(\d{1,2}) (?:de )?([a-z]+|\d{1,2}) (?:de )?(\d{4}|\d{2})\b")
+DATE = re.compile(r"\b(\d{1,2}) (?:de )?([a-z]+|\d{1,2}) (?:de )?(\d{4}|\d{2})\b")  # day, month, year
+ISO_DATE = re.compile(r"\b(\d{4}) (\d{1,2}) (\d{1,2})\b")  # year, month, day ("2024-03-05")
+RANGE_BEFORE = re.compile(r"\b\d{1,3} (?:a |y |o )?$")  # "18 a " right before a number
+RANGE_AFTER = re.compile(r"^ (?:a |y |o )?\d")  # " a 65" right after a number
 LABEL_TO_DATE = 25  # most characters between a label and its date
 
 
@@ -65,10 +68,27 @@ def find_age(lines: list[str]) -> int | None:
     ]
     for pattern in patterns:
         for line in lines:
-            found = re.search(pattern, line)
-            if found:
-                return int(found.group(2))
+            for found in re.finditer(pattern, line):
+                if not is_range(line, found.start(2), found.end(2)):
+                    return int(found.group(2))
     return None
+
+
+def is_range(line: str, start: int, end: int) -> bool:
+    """Whether a number is part of a range of ages: "18 a 65 anos", or "18 65 anos" ("18-65").
+
+    A reference note ("según edad: 18 a 65 años") would otherwise give a false age.
+
+    Args:
+        line: Row as plain words.
+        start: Where the number starts.
+        end: Where the number ends.
+
+    Returns:
+        True if another number of 1 to 3 digits is right before or after it.
+    """
+    after = re.sub(r"^ ?(anos|ano|a)\b", "", line[end:])
+    return bool(RANGE_BEFORE.search(line[:start]) or RANGE_AFTER.match(after))
 
 
 def find_date(lines: list[str], label: str, analysis: date | None = None) -> date | None:
@@ -84,9 +104,12 @@ def find_date(lines: list[str], label: str, analysis: date | None = None) -> dat
     """
     for line in lines:
         for found_label in re.finditer(rf"\b({label})", line):
-            found = DATE.search(line, found_label.end())
-            if found and found.start() - found_label.end() <= LABEL_TO_DATE:
-                written = to_date(*found.groups(), analysis)
+            after = found_label.end()
+            matches = [match for match in (DATE.search(line, after), ISO_DATE.search(line, after)) if match]
+            found = min(matches, key=lambda match: match.start(), default=None)
+            if found and found.start() - after <= LABEL_TO_DATE:
+                day, month, year = found.groups() if found.re is DATE else reversed(found.groups())
+                written = to_date(day, month, year, analysis)
                 if written:
                     return written
     return None
@@ -95,6 +118,8 @@ def find_date(lines: list[str], label: str, analysis: date | None = None) -> dat
 def find_sex(lines: list[str]) -> str | None:
     """Sex written in the PDF, e.g. "sexo mujer"; None if it is missing or not clear ("M").
 
+    A line that names both sexes is a note of reference values ("según sexo: Hombre 13-17 Mujer 12-15"): skipped.
+
     Args:
         lines: Rows as plain words.
 
@@ -102,9 +127,13 @@ def find_sex(lines: list[str]) -> str | None:
         "female", "male" or None.
     """
     for line in lines:
-        found = re.search(rf"\b({SEX_LABEL}) ([a-z]+)\b", line)
-        if found:
-            return SEX_VALUES.get(found.group(2))
+        if len({SEX_VALUES[word] for word in line.split() if len(word) > 1 and word in SEX_VALUES}) > 1:
+            continue  # a note of reference values, not the sex of the person
+        for found in re.finditer(rf"\b({SEX_LABEL}) ([a-z]+)\b", line):
+            if found.group(2) in SEX_VALUES:
+                return SEX_VALUES[found.group(2)]
+            if found.group(2) == "m":  # "mujer" or "masculino"
+                return None
     return None
 
 

@@ -5,11 +5,10 @@
 """
 
 # Imports
-from bioage.app.pdf_reader.standardize_names import plain_words
-from bioage.config.biomarker_names import BLOOD_SECTIONS, NOT_BLOOD
+from bioage.app.pdf_reader.standardize_names import FLUID_WORDS, plain_words
+from bioage.config.biomarker_names import BLOOD_SECTIONS
 from bioage.config.pdf_settings import MAX_TITLE_WORDS
 
-FLUID_WORDS = {word for text in NOT_BLOOD for word in plain_words(text)}
 BLOOD_WORDS = set(BLOOD_SECTIONS)
 
 

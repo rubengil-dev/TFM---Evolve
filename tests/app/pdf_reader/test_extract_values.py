@@ -3,8 +3,11 @@
 - Number and unit in one cell or two, flags between them, glued or not; unit converted with its factor
 - Only a limit ("<0.2") → missing; unknown or missing unit → no factor (doubtful)
 - Blood values not read from sections of other fluids; the albumin/creatinine ratio, yes; the first one wins
-- White cells: the count if it has a unit, or if it is its % of the leukocytes; else from the %;
+- White cells: the count if it has a known unit, or if it is its % of the leukocytes; else from the %;
   without leukocytes, a count without unit is doubtful
+- An impossible value does not work out its pair, nor impossible leukocytes a count from its %
+- Flags or a range after the unit are dropped only if the unit is unknown as written
+- Name and value in the same cell: split only if the value has a known unit or is a %
 - Vitamin D: the total, or D3 + D2, or D3; urea from urea nitrogen only if urea is missing
 - Numbers: comma or point; "7.130" is thousands only if 7.13 is impossible
 """
@@ -86,6 +89,16 @@ def test_count_and_percent_in_two_rows() -> None:
     assert value_of(rows, "neutrophils") == (3.6, 1)
 
 
+def test_count_with_unknown_unit_gives_way_to_its_percent() -> None:
+    rows = [LEUKOCYTES, ["Neutrófilos", "3.6", "G/L"], ["Neutrófilos %", "50", "%"]]
+    assert value_of(rows, "neutrophils") == (3.5, 1)
+
+
+def test_impossible_value_does_not_work_out_its_pair() -> None:
+    rows = [["Hemoglobina", "150", "g/dL"], ["HCM", "30", "pg"]]
+    assert value_of(rows, "erythrocytes") is None
+
+
 def test_count_from_percent() -> None:
     assert value_of([LEUKOCYTES, ["Monocitos %", "8.0"]], "monocytes") == (0.56, 1)
 
@@ -143,3 +156,48 @@ def test_to_number(text: str, variable: str | None, factor: float | None, number
 
 def test_lab_value_number_uses_its_variable() -> None:
     assert LabValue("leukocytes", "7.130", "/µL", 0.001).number == 7130
+
+
+@pytest.mark.parametrize(
+    ("row", "variable", "number"),
+    [
+        (["Glucosa 95 mg/dL", "70 - 110"], "glucose", 95),
+        (["Glucosa 95", "mg/dL"], "glucose", 95),
+        (["25-OH Vitamina D 30 ng/mL"], "vitamin_d", 30),
+        (["Vitamina D 25 OH 30 ng/mL"], "vitamin_d", 30),
+    ],
+)
+def test_name_and_value_in_the_same_cell(row: list[str], variable: str, number: float) -> None:
+    assert extract_values([row])[variable].number == number
+
+
+def test_note_with_numbers_in_the_name_cell_is_not_a_value() -> None:
+    assert "glucose" not in extract_values([["Glucosa 70 a 110"]])
+
+
+def test_limit_with_a_space_in_the_name_cell_is_not_a_value() -> None:
+    rows = [["Vitamina D < 20 ng/mL"], ["Vitamina D", "35", "ng/mL"]]
+    assert extract_values(rows)["vitamin_d"].number == 35
+
+
+def test_impossible_leukocytes_do_not_give_counts_from_their_percent() -> None:
+    rows = [["Leucocitos", "713", "10^3/µL"], ["Neutrófilos", "60", "%"], ["Linfocitos", "30", "%"]]
+    assert {"neutrophils", "lymphocytes"}.isdisjoint(extract_values(rows))
+
+
+@pytest.mark.parametrize("cell", ["95 mg/dL H", "95 mg/dL *", "95 mg/dL (70-110)", "95 mg/dL H (70 - 110)"])
+def test_marks_after_a_unit_are_dropped(cell: str) -> None:
+    value = extract_values([["Glucosa", cell]])["glucose"]
+    assert (value.number, value.unit, value.factor) == (95, "mg/dL", 1)
+
+
+@pytest.mark.parametrize(
+    ("row", "variable", "unit", "factor"),
+    [
+        (["Hemoglobina", "150", "g/L"], "hemoglobin", "g/L", 0.1),  # "L" is a unit here, not a flag
+        (["Urea", "25 g/24h H"], "urea", "g/24h H", None),  # unknown with or without the flag
+    ],
+)
+def test_units_without_marks_are_not_touched(row: list[str], variable: str, unit: str, factor: float | None) -> None:
+    value = extract_values([row])[variable]
+    assert (value.unit, value.factor) == (unit, factor)
