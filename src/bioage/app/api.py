@@ -5,6 +5,7 @@ Endpoints:
 - POST /api/correct: list of OddValue → Correction
 - POST /api/calculate: Person → Result
 - GET /api/health: the server is running
+- Everything else: the web interface built by npm, if it is built
 
 Errors:
 - AppError: Give its code.
@@ -19,11 +20,15 @@ NOTE: Nothing is stored; between requests, the browser keeps the values.
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from os import stat_result
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from starlette.types import Scope
 
 from bioage.app.calculate import calculate, choose_level
 from bioage.app.correct import correct_values
@@ -33,6 +38,7 @@ from bioage.app.predict import load_bundle
 from bioage.app.schemas import AppError, Correction, Mode, OddValue, Person, Reading, Result
 from bioage.app.utils import body_in_memory, extras_known, max_missing, routine_missing
 from bioage.config.model_levels import LEVEL_COLUMNS
+from bioage.config.paths import FRONTEND_BUILD
 
 
 @asynccontextmanager
@@ -169,3 +175,37 @@ def tell_invalid_fields(request: Request, error: RequestValidationError) -> JSON
     note(request, error="invalid")
     fields = [{"field": list(detail["loc"]), "message": detail["msg"]} for detail in error.errors()]
     return JSONResponse({"invalid": fields}, status_code=422)
+
+
+class FrontFiles(StaticFiles):
+    """Files of the web interface, which the browser checks again on every visit."""
+
+    def file_response(self, full_path: str, stat: stat_result, scope: Scope, status_code: int = 200) -> Response:
+        """Answer with a file, asking the browser not to use it before checking it is still the same.
+
+        Args:
+            full_path: Where the file is.
+            stat: Its size and dates.
+            scope: The request.
+            status_code: Code of the answer.
+
+        Returns:
+            The file.
+        """
+        response = super().file_response(full_path, stat, scope, status_code)
+        response.headers["Cache-Control"] = "no-cache"  # after a deploy, an old page would ask for files gone
+        return response
+
+
+def serve_front(server: FastAPI, build: Path) -> None:
+    """Serve the web interface at the root, after the API, so that the API answers first.
+
+    Args:
+        server: The web server.
+        build: Folder with the built interface; if it does not exist (tests, development with Vite), nothing.
+    """
+    if build.is_dir():
+        server.mount("/", FrontFiles(directory=build, html=True), name="front")
+
+
+serve_front(app, FRONTEND_BUILD)

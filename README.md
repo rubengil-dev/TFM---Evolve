@@ -31,7 +31,7 @@ uv run uvicorn bioage.app.api:app
 
 - `uv sync` creates `.venv` with the exact versions of `uv.lock`.
 - `bioage.main` downloads NHANES (about 400 MB, resumable), builds the data layers and trains the models in `models/`.
-- `uvicorn` starts the backend of the app; the web interface runs apart (`npm install` and `npm run dev` in `frontend/`, see its README).
+- `uvicorn` starts the app at http://localhost:8000: the backend and, once built (`npm install` and `npm run build` in `frontend/`, see its README), the web interface.
 - Tests that need `data/` are skipped if it does not exist; the rest run with what is in git.
 - The project dependencies are only what the app needs to load a model and predict; the web server is in the `web` group and the analysis and training libraries are in the `dev` group.
 

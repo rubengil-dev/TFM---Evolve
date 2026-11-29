@@ -9,14 +9,17 @@
 - Too young or too old, impossible values or BMI → its code; data from the browser that cannot be right → refused
 - Nothing of the user in the errors, not even when the code fails
 - Contract: habits and their categories are the ones of the model
+- Web interface: at the root, checked again on every visit, without hiding the API; not built → not served
 """
 
 # Imports
 import json
 from collections.abc import Iterator
+from pathlib import Path
 from typing import get_args
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from bioage.app import api
@@ -27,6 +30,7 @@ from bioage.app.schemas import Habits, Person
 from bioage.app.utils import max_missing
 from bioage.config.app import BLOOD_GROUPS, HABIT_GROUPS, MAX_AGE, MIN_AGE
 from bioage.config.model_levels import LEVEL_COLUMNS, QUESTIONNAIRE, LabVariable
+from bioage.config.paths import FRONTEND_BUILD
 from bioage.config.pdf_settings import MAX_PDF_MB
 from made_up import LAB_VALUES, blood_test_pdf
 
@@ -216,3 +220,43 @@ def test_numbers_that_are_not_finite_are_refused(client: TestClient, number: flo
 def test_contract_covers_every_model_variable() -> None:
     assert set(Habits.model_fields) == set(QUESTIONNAIRE)
     assert {"age", "sex", "bmi", *get_args(LabVariable), *Habits.model_fields} == set(LEVEL_COLUMNS["full"])
+
+
+@pytest.fixture
+def front(tmp_path: Path) -> TestClient:
+    (tmp_path / "index.html").write_text("<html>BioAge</html>", encoding="utf-8")
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets" / "app.js").write_text("console.log(1)", encoding="utf-8")
+    server = FastAPI()
+    server.get("/api/health")(lambda: {"status": "ok"})
+    api.serve_front(server, tmp_path)
+    return TestClient(server)
+
+
+@pytest.mark.parametrize("path", ["/", "/?demo=result"])
+def test_front_is_served_at_the_root(front: TestClient, path: str) -> None:
+    answer = front.get(path)
+    assert answer.status_code == 200
+    assert "BioAge" in answer.text
+
+
+def test_front_files_are_checked_again_on_every_visit(front: TestClient) -> None:
+    for path in ["/", "/assets/app.js"]:
+        assert front.get(path).headers["cache-control"] == "no-cache"
+
+
+def test_front_does_not_hide_the_api(front: TestClient) -> None:
+    assert front.get("/api/health").json() == {"status": "ok"}
+    assert front.get("/api/missing").status_code == 404
+
+
+def test_front_not_built_is_not_served(tmp_path: Path) -> None:
+    server = FastAPI()
+    api.serve_front(server, tmp_path / "dist")
+    assert TestClient(server).get("/").status_code == 404
+
+
+def test_front_is_mounted_after_the_api() -> None:
+    if not FRONTEND_BUILD.is_dir():
+        pytest.skip("front not built")
+    assert app.routes[-1].name == "front"
