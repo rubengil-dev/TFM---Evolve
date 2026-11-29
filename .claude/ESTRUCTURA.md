@@ -109,6 +109,7 @@ TFM/
 │   ├── phenoage.ipynb                # Comparación PhenoAge
 │   └── final_evaluation.ipynb        # Evaluación en test
 ├── private/                          # Analíticas reales en PDF (fuera de git)
+│   └── values/                       # Lo que debe leer cada una
 ├── src/
 │   └── bioage/                       # Paquete del proyecto
 │       ├── __init__.py

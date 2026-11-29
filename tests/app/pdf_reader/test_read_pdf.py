@@ -6,9 +6,13 @@
 - A PDF without age is accepted (the front asks for it); one out of the ages → too young or too old
 - More values missing than the most given → too_few; impossible values count as there and go to odd
 - A value with an unknown unit is left out; an impossible one is shown as the lab writes it
+- Each real PDF of private/ still gives the values checked by hand (skipped without private/)
 """
 
 # Imports
+import json
+from pathlib import Path
+
 import pymupdf
 import pytest
 
@@ -16,10 +20,13 @@ from bioage.app.pdf_reader.extract_values import LabValue
 from bioage.app.pdf_reader.read_pdf import lab_text, read_pdf, sort_values
 from bioage.app.schemas import AppError, OddValue
 from bioage.config.app import MAX_AGE, MIN_AGE
+from bioage.config.paths import REAL_PDF_VALUES, REAL_PDFS
 from bioage.config.pdf_settings import PDF_MARK_WITHIN
 from made_up import LAB_VALUES, blood_test_pdf
 
 MOST = 8  # Routine values that can be missing in these tests
+ALL = 99  # no value is too few: a real PDF is compared whole
+CHECKED = sorted(REAL_PDF_VALUES.glob("*.json"))
 
 
 def test_made_up_blood_test_is_read() -> None:
@@ -86,3 +93,19 @@ def test_unknown_unit_is_left_out() -> None:
 @pytest.mark.parametrize(("text", "shown"), [("4,5", "4,5"), ("980", "980"), ("1.008,95", "1008.95")])
 def test_lab_text(text: str, shown: str) -> None:
     assert lab_text(LabValue("glucose", text, "mg/dL", 1)) == shown
+
+
+@pytest.mark.skipif(not CHECKED, reason="no real PDFs checked by hand in private/values/")
+@pytest.mark.parametrize("checked", CHECKED, ids=[path.stem for path in CHECKED])
+def test_real_pdf_gives_the_values_checked_by_hand(checked: Path) -> None:
+    expected = json.loads(checked.read_text(encoding="utf-8"))
+    pdf = (REAL_PDFS / f"{checked.stem}.pdf").read_bytes()
+    if "error" in expected:
+        with pytest.raises(AppError) as error:
+            read_pdf(pdf, ALL)
+        assert error.value.code == expected["error"]
+        return
+    reading = read_pdf(pdf, ALL)
+    assert (reading.age, reading.sex) == (expected["age"], expected["sex"])
+    assert reading.lab_values == pytest.approx(expected["lab_values"], abs=1e-3)
+    assert [value.model_dump() for value in reading.odd] == expected["odd"]

@@ -52,6 +52,7 @@ Lo que no encaje en esta descripción no va aquí. Las decisiones pendientes no 
     - [x] Paso 8: conectar el parser a `read_pdf`, sin la persona inventada.
     - [x] Paso 9: unidades de lo corregido desde la tabla; `factor` deja de viajar al front.
     - [*] Paso 10: prueba con los 5 PDFs digitales, cotejados a mano con su imagen (hecho), y de punta a punta en el front.
+    - [x] Test de regresión: lo cotejado a mano de cada PDF real, en `private/values/`.
     - [x] Un PDF que no es una analítica da `unreadable`; una analítica sin nuestros valores, `too_few`.
     - [x] Valores que faltan, calculados desde su pareja con fórmulas exactas.
     - [ ] Revisión completa del parser: huecos, duplicidades y tests que sobran.
