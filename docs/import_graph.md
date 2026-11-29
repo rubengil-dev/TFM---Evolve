@@ -11,6 +11,7 @@ flowchart LR
     app_correct[correct]
     app_logs[logs]
     app_pdf_reader_convert_units[pdf_reader/convert_units]
+    app_pdf_reader_estimate_missing[pdf_reader/estimate_missing]
     app_pdf_reader_extract_values[pdf_reader/extract_values]
     app_pdf_reader_find_sections[pdf_reader/find_sections]
     app_pdf_reader_pdf_to_table[pdf_reader/pdf_to_table]
@@ -63,15 +64,19 @@ flowchart LR
   app_correct --> app_pdf_reader_convert_units
   app_correct --> app_schemas
   app_correct --> app_validation
+  app_pdf_reader_estimate_missing --> app_validation
   app_pdf_reader_extract_values --> app_pdf_reader_convert_units
+  app_pdf_reader_extract_values --> app_pdf_reader_estimate_missing
   app_pdf_reader_extract_values --> app_pdf_reader_find_sections
   app_pdf_reader_extract_values --> app_pdf_reader_standardize_names
   app_pdf_reader_find_sections --> app_pdf_reader_standardize_names
   app_pdf_reader_pdf_to_table --> app_schemas
   app_pdf_reader_read_patient --> app_pdf_reader_standardize_names
   app_pdf_reader_read_pdf --> app_pdf_reader_extract_values
+  app_pdf_reader_read_pdf --> app_pdf_reader_find_sections
   app_pdf_reader_read_pdf --> app_pdf_reader_pdf_to_table
   app_pdf_reader_read_pdf --> app_pdf_reader_read_patient
+  app_pdf_reader_read_pdf --> app_pdf_reader_standardize_names
   app_pdf_reader_read_pdf --> app_schemas
   app_pdf_reader_read_pdf --> app_validation
   app_predict --> modeling_s4_biological_age

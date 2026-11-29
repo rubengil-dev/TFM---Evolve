@@ -16,7 +16,6 @@ Lo que no encaje en esta descripción no va aquí.
 
 ## Decisiones pendientes
 - Aviso "Tenías esta edad cuando te hiciste la analítica (marzo de 2023)": falta el criterio (propuesta: si tiene más de 12 meses; sin fecha, no sale). El parser ya saca la fecha.
-- Nombres en catalán (ICS: "Leucòcits", "Àcid úric", "Sodi"…): unos 30 más; decide Rubén.
 - La tabla de mejores y peores parámetros puede quedar fuera de la primera versión de la app si vamos justos.
 - Almacén remoto de DVC: DagsHub o una carpeta local. Hay que elegirlo antes de montar DVC (fase 6).
 - Versión del modelo: registro de MLflow, o etiqueta de git con las huellas de datos y modelo (fase 6).

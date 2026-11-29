@@ -1,9 +1,9 @@
 """Rows of a PDF → value of each biomarker of the model, with its unit and factor.
 
-- `extract_values` : Rows → value of each biomarker the PDF has.
+- `extract_values` : Rows → value of each biomarker the PDF has, or that its pair gives.
 - `row_readings`   : Rows → every reading of each biomarker, in order, blood ones only outside other fluids.
 - `cell_readings`  : Cells after the name → numbers with their unit.
-- `split_number`   : Cell → sign, number and what follows ("<5.0 mg/L" → "<", "5.0", "mg/L").
+- `split_number`   : Cell → sign, number and what follows ("<5.0 mg/L" → "<", "5.0", "mg/L"); not ranges or units.
 - `unit_of`        : Unit of a number: in its cell, or in the next one.
 - `unit_after`     : Cells after a number → its unit, skipping flags ("H", "*").
 - `is_unit`        : Whether a text looks like a unit.
@@ -21,6 +21,7 @@ import re
 from typing import NamedTuple
 
 from bioage.app.pdf_reader.convert_units import unit_factor
+from bioage.app.pdf_reader.estimate_missing import estimate_missing
 from bioage.app.pdf_reader.find_sections import fluid_rows
 from bioage.app.pdf_reader.standardize_names import URINE_VARIABLES, match_name
 from bioage.config.biomarker_names import LAB_NAMES
@@ -30,7 +31,9 @@ from bioage.config.plausible_ranges import PLAUSIBLE_RANGES
 
 WHITE_CELLS = ["neutrophils", "lymphocytes", "monocytes"]
 FLAGS = {"*", "h", "l", "a", "b", "↑", "↓", "alto", "bajo"}
-NUMBER = re.compile(r"^\s*([<>≤≥]?)\s*(\d+(?:[.,]\d+)*)\s*(.*)$")
+NUMBER = re.compile(r"^\s*[*↑↓]?\s*([<>≤≥]?)\s*(\d+(?:[.,]\d+)*)\s*(.*)$")  # "* 7.5": out of range
+RANGE = re.compile(r"^\s*[<>≤≥]?\s*\d[\d.,]*\s*-\s*\d")  # "3.5 - 7.2"
+POWERS = {"10", "103", "106", "109", "1012"}  # "103/µl" is a unit
 
 
 class LabReading(NamedTuple):
@@ -64,6 +67,7 @@ def extract_values(rows: list[list[str]]) -> dict[str, LabValue]:
 
     Returns:
         Biomarker of the model → its value; missing ones, and those given only as a limit, left out.
+        A missing one is worked out from its pair if the PDF has it (estimate_missing).
     """
     readings = row_readings(rows)
     found = {variable: first_value(variable, readings.get(variable, [])) for variable in LAB_UNITS}
@@ -72,6 +76,10 @@ def extract_values(rows: list[list[str]]) -> dict[str, LabValue]:
         values[cell] = white_cell(cell, readings.get(cell, []), values.get("leukocytes"))
     values["vitamin_d"] = vitamin_d(values)
     values["urea"] = urea(values)
+    known = {variable: value.number * value.factor for variable, value in values.items() if value and value.factor}
+    for variable, value in estimate_missing(known).items():
+        if not values.get(variable) or values[variable].factor is None:
+            values[variable] = derived(variable, value)
     return {variable: value for variable, value in values.items() if variable in LAB_NAMES and value}
 
 
@@ -114,7 +122,9 @@ def cell_readings(cells: list[str], is_percent_row: bool) -> list[LabReading]:
 
 
 def split_number(cell: str) -> tuple[str, str, str] | None:
-    """Cell → sign, number and what follows, if it starts with a number that is not a unit ("103/µl", "10^3").
+    """Cell → sign, number and what follows, if it starts with a number that is not a range or a unit.
+
+    Not numbers: "3.5 - 7.2" (a range), "103/µl" and "10^3/µL" (units). A flag before the number is left out ("* 7.5").
 
     Args:
         cell: Text of a cell, e.g. "<5.0 mg/L".
@@ -123,7 +133,10 @@ def split_number(cell: str) -> tuple[str, str, str] | None:
         E.g. ("<", "5.0", "mg/L"), or None.
     """
     found = NUMBER.match(cell)
-    if not found or found.group(3).startswith(("/", "^")):
+    if not found or RANGE.match(cell):
+        return None
+    is_power = found.group(2) in POWERS and found.group(3).startswith("/")
+    if is_power or found.group(3).startswith("^"):
         return None
     return found.group(1), found.group(2), found.group(3).strip()
 

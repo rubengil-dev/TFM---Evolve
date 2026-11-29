@@ -11,7 +11,6 @@
 """
 
 # Imports
-import pytest
 
 from bioage.app.pdf_reader.convert_units import normalize_unit
 from bioage.app.pdf_reader.standardize_names import normalize
@@ -100,10 +99,9 @@ def test_parser_names_are_not_model_variables() -> None:
     assert set(PARSER_NAMES) & set(LAB_NAMES) == set()
 
 
-@pytest.mark.parametrize("variable", BIOMARKERS)
-def test_no_name_twice_in_a_variable(variable: str) -> None:
-    names = [normalize(name) for name in BIOMARKERS[variable][0]]
-    assert len(names) == len(set(names))
+def test_no_name_twice_in_a_variable() -> None:
+    names = {variable: [normalize(name) for name in names] for variable, (names, _) in BIOMARKERS.items()}
+    assert [variable for variable, found in names.items() if len(found) != len(set(found))] == []
 
 
 def test_no_name_in_two_variables() -> None:
@@ -114,15 +112,21 @@ def test_no_name_in_two_variables() -> None:
     assert {name: found for name, found in owners.items() if len(found) > 1} == {}
 
 
-@pytest.mark.parametrize("variable", BIOMARKERS)
-def test_no_name_ruled_out_by_its_own_words(variable: str) -> None:
-    names, not_if = BIOMARKERS[variable]
-    assert [name for name in names if words_of([name]) & words_of(not_if)] == []
+def test_no_name_ruled_out_by_its_own_words() -> None:
+    ruled_out = {
+        variable: [name for name in names if words_of([name]) & words_of(not_if)]
+        for variable, (names, not_if) in BIOMARKERS.items()
+    }
+    assert {variable: names for variable, names in ruled_out.items() if names} == {}
 
 
-@pytest.mark.parametrize("variable", sorted(set(BIOMARKERS) - URINE_VALUES))
-def test_blood_names_have_no_fluid_words(variable: str) -> None:
-    assert [name for name in BIOMARKERS[variable][0] if words_of([name]) & words_of(NOT_BLOOD)] == []
+def test_blood_names_have_no_fluid_words() -> None:
+    blood = {variable: names for variable, (names, _) in BIOMARKERS.items() if variable not in URINE_VALUES}
+    found = {
+        variable: [name for name in names if words_of([name]) & words_of(NOT_BLOOD)]
+        for variable, names in blood.items()
+    }
+    assert {variable: names for variable, names in found.items() if names} == {}
 
 
 # Biomarker units
@@ -132,22 +136,20 @@ def test_units_for_every_name_entry() -> None:
     assert set(LAB_UNITS) == set(BIOMARKERS)
 
 
-@pytest.mark.parametrize("variable", sorted(set(LAB_UNITS) & set(PLAUSIBLE_RANGES)))
-def test_model_unit_is_the_one_of_the_ranges(variable: str) -> None:
-    assert LAB_UNITS[variable][0] == PLAUSIBLE_RANGES[variable][0]
+def test_model_unit_is_the_one_of_the_ranges() -> None:
+    both = set(LAB_UNITS) & set(PLAUSIBLE_RANGES)
+    assert [variable for variable in both if LAB_UNITS[variable][0] != PLAUSIBLE_RANGES[variable][0]] == []
 
 
-@pytest.mark.parametrize("variable", LAB_UNITS)
-def test_model_unit_has_factor_one(variable: str) -> None:
-    model_unit, factors = LAB_UNITS[variable]
-    assert factors.get(normalize_unit(model_unit)) == 1
+def test_model_unit_has_factor_one() -> None:
+    wrong = [variable for variable, (unit, factors) in LAB_UNITS.items() if factors.get(normalize_unit(unit)) != 1]
+    assert wrong == []
 
 
-@pytest.mark.parametrize("variable", LAB_UNITS)
-def test_lab_units_written_as_looked_up(variable: str) -> None:
-    assert [unit for unit in LAB_UNITS[variable][1] if normalize_unit(unit) != unit] == []
+def test_lab_units_written_as_looked_up() -> None:
+    unreachable = [unit for _, factors in LAB_UNITS.values() for unit in factors if normalize_unit(unit) != unit]
+    assert unreachable == []
 
 
-@pytest.mark.parametrize("variable", LAB_UNITS)
-def test_factors_are_positive(variable: str) -> None:
-    assert all(factor > 0 for factor in LAB_UNITS[variable][1].values())
+def test_factors_are_positive() -> None:
+    assert [variable for variable, (_, factors) in LAB_UNITS.items() if min(factors.values()) <= 0] == []

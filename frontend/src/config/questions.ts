@@ -22,7 +22,7 @@ export const QUESTIONS: Question[] = [
   {
     id: 'age',
     kind: 'number',
-    title: '¿Qué edad tienes?',
+    title: '¿Cuántos años tenías cuando te hiciste la analítica?',
     modes: ['quick', 'full'],
     onlyIfMissing: true,
     min: ASKED_AGE[0],

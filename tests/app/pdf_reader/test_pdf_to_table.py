@@ -103,6 +103,21 @@ def test_slightly_raised_digit_is_not_superscript() -> None:
     assert ["Leucocitos", "103"] in pdf_to_table(make_pdf(texts))
 
 
+def test_small_raised_unit_after_a_value_is_not_superscript() -> None:
+    texts = [(40, 100, "Hematíes", 10), (300, 100, "5.45", 10), (300 + width("5.45", 10) + 1, 98, "10", 6)]
+    assert ["Hematíes", "5.45 10"] in pdf_to_table(make_pdf(texts))
+
+
+def test_raised_superscript_does_not_split_the_row() -> None:
+    texts = [
+        (40, 100, "Hematíes", 10),
+        (300, 100, "5.45", 10),
+        (340, 97.5, "10", 7),
+        (340 + width("10", 7), 94, "6", 5),
+    ]
+    assert ["Hematíes", "5.45", "10^6"] in pdf_to_table(make_pdf(texts))
+
+
 def test_raised_letters_are_not_superscript() -> None:
     texts = [(40, 100, "Leucocitos", 10), (300, 100, "10", 10), (300 + width("10", 10), 96, "x", 7)]
     assert ["Leucocitos", "10x"] in pdf_to_table(make_pdf(texts))

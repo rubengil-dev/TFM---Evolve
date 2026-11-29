@@ -60,11 +60,13 @@ EQUIVALENCES = [
 SPELLINGS = [
     # variable           spellings of the same unit
     ("leukocytes",       ["103/µl", "10^3 /µL", "10³/µL", "x10³/µL", "x10^3/uL", "10e3/µl", "x10E3/µL", "10*3/uL",
-                          "10^3/mm3", "miles/mm3", "miles/µL", "10^3 cel/µL", "K/µL", "mil/mm³", "10**3/µL"]),
+                          "10^3/mm3", "miles/mm3", "miles/µL", "10^3 cel/µL", "K/µL", "mil/mm³", "10**3/µL",
+                          "x 10³ µl"]),
     ("erythrocytes",     ["106/µl", "10^6 /µL", "10⁶/µL", "x10^6/µL", "10e6/µl", "millones/mm3", "mill/µL",
-                          "10^6/mm³"]),
+                          "10^6/mm³",
+                          "x 10^6 µl"]),
     ("glucose",          ["mg/dl", "mg/dL", "MG/DL", "mg/ dl", "mg/dl."]),
-    ("ast",              ["U/L", "UI/l", "UI/L", "IU/L", "u/l", "U/l"]),
+    ("ast",              ["U/L", "UI/l", "UI/L", "IU/L", "u/l", "U/l", "U/L a 37 ºC", "UI/l a 37ºC"]),
     ("sodium",           ["mEq/l", "mEq/L", "mmol/L", "mmol/l", "MEQ/L"]),
     ("vitamin_d",        ["ng/ml", "ng/mL", "µg/L", "mcg/L", "ug/l", "μg/L"]),
     ("urine_acr",        ["mg/g", "mg/g creat.", "mg/g creatinina", "mg/gCr", "µg/mg"]),

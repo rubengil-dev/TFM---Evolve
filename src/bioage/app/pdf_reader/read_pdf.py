@@ -1,6 +1,7 @@
 """PDF → what the app needs from it: values in model units, those to check with the user, age and sex.
 
-- `read_pdf`    : PDF → reading; refuses what has no text, lacks too many values or is out of the ages.
+- `read_pdf`    : PDF → reading; refuses what is not a blood test, lacks too many values or is out of the ages.
+- `is_blood_test` : Whether a PDF looks like a blood test: some biomarker or some title of a lab section.
 - `sort_values` : Values found → possible ones in model units, and impossible ones to check with the user.
 - `lab_text`    : Number of an impossible value as the user will see it ("4,5").
 """
@@ -9,8 +10,10 @@
 import re
 
 from bioage.app.pdf_reader.extract_values import LabValue, extract_values
+from bioage.app.pdf_reader.find_sections import section_of
 from bioage.app.pdf_reader.pdf_to_table import pdf_to_table
 from bioage.app.pdf_reader.read_patient import read_patient
+from bioage.app.pdf_reader.standardize_names import match_name
 from bioage.app.schemas import AppError, OddValue, Reading
 from bioage.app.validation import check_age, check_enough, is_possible
 from bioage.config.pdf_settings import PDF_MARK, PDF_MARK_WITHIN
@@ -29,17 +32,33 @@ def read_pdf(pdf: bytes, max_missing: int) -> Reading:
         What was read.
 
     Raises:
-        AppError: If it is not a PDF with text, lacks too many values (none: too few too), or is out of the ages.
+        AppError: If it is not a blood test in PDF, lacks too many values, or is out of the ages.
     """
     if PDF_MARK not in pdf[:PDF_MARK_WITHIN]:
         raise AppError("unreadable")
     rows = pdf_to_table(pdf)
+    if not is_blood_test(rows):
+        raise AppError("unreadable")
     lab_values, odd = sort_values(extract_values(rows))
     patient = read_patient(rows)
     if patient.age is not None:
         check_age(patient.age)
     check_enough(set(lab_values) | {value.variable for value in odd}, max_missing)
     return Reading(lab_values=lab_values, sex=patient.sex, age=patient.age, odd=odd)
+
+
+def is_blood_test(rows: list[list[str]]) -> bool:
+    """Whether a PDF looks like a blood test: a name of a biomarker (of any fluid) or a title of a lab section.
+
+    A blood test without the values of the model still has them ("Hormonas", "TSH"…): it lacks data, it is readable.
+
+    Args:
+        rows: Rows of the PDF, each as its cells.
+
+    Returns:
+        True if it looks like a blood test.
+    """
+    return any(match_name(row[0]) or section_of(row) for row in rows)
 
 
 def sort_values(values: dict[str, LabValue]) -> tuple[dict[str, float], list[OddValue]]:

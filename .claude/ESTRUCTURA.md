@@ -127,6 +127,7 @@ TFM/
 │       │   │   ├── standardize_names.py # Nombre → variable
 │       │   │   ├── convert_units.py  # Unidad → factor
 │       │   │   ├── extract_values.py # Valor de cada biomarcador
+│       │   │   ├── estimate_missing.py # Valores desde su pareja
 │       │   │   └── read_patient.py   # Edad, sexo y fecha
 │       │   ├── predict.py            # Predicción
 │       │   ├── schemas.py            # Contrato de la API

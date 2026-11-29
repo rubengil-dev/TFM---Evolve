@@ -25,6 +25,5 @@ Todos son decisiones pendientes. Los de la fase 4 se cierran al empezarla, pensa
 
 ## Me toca a mí
 - Preguntar al profesor qué hay que demostrar de MLOps.
-- Preguntar al profesor si, con la edad biológica 10 o más años por encima, se recomienda comentarla con el médico.
-- Revisar el front entero, cuando todo esté conectado y funcionando.
+- Revisar el front entero, cuando todo esté conectado y funcionando, con un PDF real de punta a punta.
 - Conseguir analíticas de ejemplo de distintos laboratorios españoles para probar el parser (tengo PDFs propios).

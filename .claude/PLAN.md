@@ -51,7 +51,10 @@ Lo que no encaje en esta descripción no va aquí. Las decisiones pendientes no 
     - [x] Paso 7: edad (directa, o con la fecha de nacimiento y la de la analítica; si no, se pregunta) y sexo.
     - [x] Paso 8: conectar el parser a `read_pdf`, sin la persona inventada.
     - [x] Paso 9: unidades de lo corregido desde la tabla; `factor` deja de viajar al front.
-    - [ ] Paso 10: prueba con mis PDFs (valores esperados en `private/`) y de punta a punta en el front.
+    - [*] Paso 10: prueba con los 5 PDFs digitales, cotejados a mano con su imagen (hecho), y de punta a punta en el front.
+    - [x] Un PDF que no es una analítica da `unreadable`; una analítica sin nuestros valores, `too_few`.
+    - [x] Valores que faltan, calculados desde su pareja con fórmulas exactas.
+    - [ ] Revisión completa del parser: huecos, duplicidades y tests que sobran.
   - [x] `POST /api/correct` mínimo, para la v1: el backend convierte lo corregido con el factor de su unidad y comprueba que ya es posible; si no, se vuelve a preguntar en la misma ventana.
   - [ ] Pantalla de revisión, solo para los valores que el parser marca como dudosos, y solo si las pruebas del parser muestran que hace falta.
   - [x] Preguntas de sexo y edad, solo si el PDF no las trae.

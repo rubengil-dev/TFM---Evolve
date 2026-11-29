@@ -11,7 +11,7 @@
 STOP_WORDS = ["de", "del", "la", "el", "los", "las", "y", "en", "a", "al"]
 NOISE_WORDS = [
     "suero", "serico", "serica", "plasma", "plasmatico", "plasmatica", "sangre", "venosa",
-    "basal", "ayunas", "recuento", "numero", "n", "valor", "absoluto", "absolutos", "abs",
+    "basal", "ayunas", "recuento", "numero", "n", "valor", "absoluto", "absolutos", "abs", "total",
 ]
 # Short forms rewritten before comparing: lab word → word in the list
 ALIASES = {
@@ -37,7 +37,7 @@ LAB_NAMES = {
     # variable               names it can have                                                      not if the name has
 
     # Blood count
-    "hemoglobin":           (["hemoglobina", "hemoglobina total"],
+    "hemoglobin":           (["hemoglobina"],
                              ["a1c", "glicada", "glicosilada", "hba1c", "corpuscular", "media", "fetal", "a2", "libre"]),
     "erythrocytes":         (["hematíes", "eritrocitos", "glóbulos rojos", "rbc"],
                              ["nucleados", "eritroblastos", "distribución", "ancho"]),
@@ -68,7 +68,7 @@ LAB_NAMES = {
     "hdl":                  (["colesterol hdl", "hdl colesterol", "hdl", "chdl", "hdlc",
                               "colesterol alta densidad", "colesterol lipoproteínas alta densidad", "colesterol unido lipoproteínas alta densidad",
                               "lipoproteínas alta densidad"],
-                             ["ldl", "vldl", "no", "total", "cociente", "índice", "ratio", "riesgo", "aterogénico",
+                             ["ldl", "vldl", "no", "cociente", "índice", "ratio", "riesgo", "aterogénico",
                               "aterogenicidad", "subfracciones", "hdl2", "hdl3"]),
     "ast":                  (["ast", "got", "asat", "sgot", "got ast", "ast got", "asat got", "got asat", "aspartato aminotransferasa", "aspartato transaminasa",
                               "transaminasa got", "transaminasa ast", "transaminasa oxalacética",
@@ -92,9 +92,9 @@ LAB_NAMES = {
     "albumin":              (["albúmina", "alb"],
                              ["micro", "microalbúmina", "microalbuminuria", "pre", "prealbúmina", "cociente", "índice",
                               "ratio", "creatinina", "globulina", "glicada"]),
-    "vitamin_d":            (["vitamina d", "vitamina d total", "25 hidroxivitamina d", "25 hidroxi vitamina d",
+    "vitamin_d":            (["vitamina d", "25 hidroxivitamina d", "25 hidroxi vitamina d",
                               "vitamina d 25 hidroxi", "vitamina d 25 oh", "25 oh vitamina d", "25 oh d",
-                              "25 ohd", "25 oh d total", "calcidiol", "vitamina d2 d3", "25 oh vitamina d2 d3"],
+                              "25 ohd", "calcidiol", "vitamina d2 d3", "25 oh vitamina d2 d3"],
                              ["1", "dihidroxi", "dihidroxivitamina", "calcitriol", "24", "ergocalciferol"]),
     "chloride":             (["cloro", "cloruro", "cloruros", "cl", "cloremia"],
                              []),
@@ -114,6 +114,25 @@ LAB_NAMES = {
 # Not in any model, but the parser needs them
 PARSER_NAMES = {
     # name                   names it can have                                                      not if the name has
+
+    # Support values: not in the model, used to work out a missing one (app/pdf_reader/estimate_missing.py)
+    "hematocrit":           (["hematocrito", "hto", "hcto", "hct"],
+                             []),
+    "mcv":                  (["volumen corpuscular medio", "vcm", "mcv"],
+                             ["plaquetar", "plaquetario", "vpm"]),
+    "mch":                  (["hemoglobina corpuscular media", "hcm", "mch"],
+                             ["concentracion"]),
+    "total_cholesterol":    (["colesterol", "col", "colesterolemia"],
+                             ["hdl", "ldl", "vldl", "no", "cociente", "índice", "ratio", "riesgo"]),
+    "non_hdl":              (["colesterol no hdl", "no hdl", "col no hdl"],
+                             ["cociente", "índice", "ratio"]),
+    "total_protein":        (["proteínas totales", "proteínas", "proteína", "prot totales", "proteinemia"],
+                             ["c", "reactiva", "pcr", "electroforesis", "fijadora", "cociente"]),
+    "globulin":             (["globulinas", "globulina", "globulinas totales"],
+                             ["alfa", "beta", "gamma", "a1", "a2", "fijadora", "tiroxina", "sexual", "shbg",
+                              "inmunoglobulina", "cociente", "albúmina"]),
+
+    # Values to work out others
     "leukocytes":           (["leucocitos", "glóbulos blancos", "wbc", "leu", "leuc"],
                              ["esterasa"]),
     "vitamin_d3":           (["vitamina d3", "25 oh vitamina d3", "vitamina d3 25 oh", "25 hidroxivitamina d3",

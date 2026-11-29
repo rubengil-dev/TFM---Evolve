@@ -1,7 +1,8 @@
 """Tests: App - Name of a lab value → variable.
 
-- Names of real Spanish blood tests (Rubén's PDFs and common variants) → their variable
-- Names of other tests, of other fluids, of ratios and of near look-alikes → None
+- Names of real Spanish blood tests (real PDFs and common variants) → their variable, one test per variable;
+  the ones that fail are listed together
+- Names of other tests, of other fluids, of ratios and of near look-alikes → None, one test per kind
 - Case, accents, punctuation, brackets, accreditation marks and sample prefixes do not matter
 - Short forms of one word only match if listed; several words match by the start of each
 - A name that points to two variables matches none
@@ -17,10 +18,12 @@ MATCHES = {
     "hemoglobin": [
         "Hemoglobina", "Hemoglobina (A)", "HEMOGLOBINA", "Hb", "HGB", "Hemoglobina en sangre", "B-Hemoglobina",
         "Hemoglobina total", "Hb (Hemoglobina)",
+        "Hemoglobina:",
     ],
     "erythrocytes": [
         "Hematíes", "Hematíes (A)", "Hematies", "HEMATIES", "Eritrocitos", "Glóbulos rojos", "Recuento de hematíes",
         "Recuento de eritrocitos", "RBC", "Hematíes (RBC)", "Nº de hematíes",
+        "Numero total hematíes", "Hematíes:",
     ],
     "mchc": [
         "CHCM", "CMHC (A)", "CCMH", "MCHC", "C.H.C.M", "Concentr. Hb corpuscular media",
@@ -31,6 +34,7 @@ MATCHES = {
         "Neutrófilos", "Neutrofilos", "NEUTRÓFILOS", "Segmentados (A)", "Neutrófilos segmentados", "Neutrófilos #",
         "Neutrófilos %", "Neutrófilos absolutos", "Neutrófilos (abs)", "Recuento de neutrófilos", "NEU", "Neut",
         "Polimorfonucleares neutrófilos", "PMN", "Granulocitos neutrófilos", "Neutrófilos (N.º)",
+        "% segmentados", "Segmentados (ABS)",
     ],
     "lymphocytes": [
         "Linfocitos", "Linfocitos (A)", "LINFOCITOS", "Linfocitos %", "Linfocitos #", "Linfocitos absolutos",
@@ -63,6 +67,7 @@ MATCHES = {
     "ast": [
         "GOT", "ASAT (GOT) (A)", "AST", "AST (GOT)", "GOT (AST)", "GOT/AST", "AST/GOT", "SGOT", "Transaminasa GOT",
         "Aspartato aminotransferasa", "Aspartato aminotransferasa (AST/GOT)", "Transaminasa glutámico oxalacética",
+        "Aspartato Aminotransferasa (GOT",
         "GOT-AST",
     ],
     "alt": [
@@ -109,7 +114,7 @@ MATCHES = {
     ],
     "leukocytes": [
         "Leucocitos", "Leucocitos (A)", "LEUCOCITOS", "Glóbulos blancos", "Recuento de leucocitos", "WBC",
-        "B-Leucocitos",
+        "Número total leucocitos", "B-Leucocitos",
     ],
     "urea_nitrogen": [
         "BUN (Nitrógeno ureico)", "BUN", "Nitrógeno ureico", "Nitrógeno ureico en sangre",
@@ -120,62 +125,90 @@ MATCHES = {
     "vitamin_d2": [
         "25-OH Vitamina D2", "Vitamina D2", "25-Hidroxivitamina D2", "Ergocalciferol", "25-OH-D2",
     ],
+    "hematocrit": [
+        "Hematocrito", "Hematocrito (A)", "HTO", "Hct", "Hematocrito:",
+    ],
+    "mcv": [
+        "VCM (A)", "Volumen corpuscular medio", "V.C.M", "MCV", "Volumen corpuscular medio sangre",
+    ],
+    "mch": [
+        "HCM (A)", "Hemoglobina corpuscular media", "H.C.M", "MCH",
+    ],
+    "total_cholesterol": [
+        "Colesterol", "Colesterol total (A)", "COLESTEROL TOTAL", "Col. total",
+    ],
+    "non_hdl": [
+        "Colesterol no HDL", "Colesterol no-HDL", "No HDL",
+    ],
+    "total_protein": [
+        "Proteínas totales", "Proteínas totales (A)", "Proteínas", "Proteína total",
+    ],
+    "globulin": [
+        "Globulinas", "Globulinas totales", "Globulina",
+    ],
 }
 
-NO_MATCH = [
-    # Other blood count values
-    "Hematocrito", "Hematocrito (A)", "VCM (A)", "Volumen corpuscular medio", "HCM (A)",
-    "Hemoglobina corpuscular media",
-    "IDH (A)", "ADE", "RDW", "Indice de anisocitosis", "Plaquetas", "Plaquetas (A)", "VPM", "Volumen plaquetar medio",
-    "Plaquetocrito", "Eosinófilos", "Eosinófilos (A)", "Basófilos", "Basófilos (A)", "Eritroblastos",
-    "Hematíes nucleados", "Neutrófilos en banda", "Cayados", "Linfocitos atípicos", "Linfocitos CD4",
-    "Velocidad de sedimentación", "A la hora", "V.S.1ª hora", "Reticulocitos",
-    # Glycated hemoglobin and other hemoglobins
-    "Hemoglobina A1c (NGSP) (A)", "Hemoglobina A1c (IFCC)", "HbA1c", "Hemoglobina glicada", "Hemoglobina glicosilada",
-    "Hemoglobina A2", "Hemoglobina fetal", "Hemoglobina en heces", "Sangre oculta en heces",
-    # Glucose that is not fasting blood glucose
-    "Glucosa en orina", "U-Glucosa", "Glucosa postprandial", "Glucosa 120 min", "Curva de glucosa",
-    "Sobrecarga oral de glucosa", "Glucosa capilar", "Glucosa 6 fosfato deshidrogenasa", "Glucosa (LCR)",
-    "Índice HOMA", "Insulina",
-    # Creatinine, urea and uric acid that are something else
-    "Creatinina en orina", "Creatinina orina 24 h", "Aclaramiento de creatinina", "CK (Creatin Quinasa) (A)",
-    "Creatinquinasa", "CPK", "Filtrado Glomerular Renal", "Filtrado glomerular estimado (CKD-EPI)", "FG estimado",
-    "Urea en orina", "Ácido úrico en orina", "Cociente urea/creatinina", "Ácido fólico", "Acido Fólico",
-    # Lipids that are not HDL
-    "Colesterol", "Colesterol total (A)", "Colesterol LDL", "LDL Colesterol", "Colesterol no HDL", "Colesterol VLDL",
-    "Triglicéridos", "Cociente colesterol total/HDL", "Índice aterogénico", "Factor de riesgo (aterogenicidad)",
-    "Índice de Castelli",
-    # Liver values that are something else
-    "Cociente AST/ALT", "GOT/GPT", "Bilirrubina total", "Bilirrubina directa", "Proteínas totales",
-    "Fosfatasa alcalina ósea", "Isoenzimas de la fosfatasa alcalina", "Fosfatasa ácida", "Prealbúmina",
-    "Microalbúmina", "Microalbuminuria", "Albúmina en orina", "Proteinograma", "Amilasa", "Lipasa",
-    "LDH en líquido pleural", "Isoenzimas de LDH",
-    # Ions and minerals that are not in the model
-    "Calcio", "Calcio (A)", "Calc", "Calcio iónico", "Magnesio", "Hierro", "Ferritina", "Transferrina",
-    "Sodio en orina", "Potasio en orina 24 h", "Cloro en orina", "Fósforo en orina", "Piridoxal fosfato",
-    # Vitamin D that is not the reserve
-    "1,25-Dihidroxivitamina D", "1,25(OH)2 Vitamina D", "Calcitriol", "24,25-Dihidroxivitamina D",
-    # Other tests
-    "Vitamina B12", "Vitamina A", "Vitamina K", "Vitamina E", "TSH", "T4 libre", "PCR", "Proteína C Reactiva",
-    "Fibrinógeno", "INR", "Tiempo de protrombina", "Factor reumatoide", "Inmunoglobulina A en suero", "PSA",
-    "Homocisteína", "Densidad", "Ph", "Nitritos", "Cuerpos cetónicos", "Elastasa pancreática en heces (Elas)",
-    # Headers and the rest of a PDF
-    "Prueba", "Resultado", "Unidades", "Valores de referencia", "Hemograma", "Bioquímica", "Fórmula leucocitaria",
-    "HEMATOLOGÍA", "Nº Muestra", "Fecha de nacimiento", "Paciente", "Page 1 of 5", "Validación", "",
-]
+NO_MATCH = {
+    "other blood count values": [
+        "IDH (A)", "ADE", "RDW", "Indice de anisocitosis", "Plaquetas", "Plaquetas (A)", "VPM",
+        "Volumen plaquetar medio", "Plaquetocrito", "Eosinófilos", "Eosinófilos (A)", "Basófilos", "Basófilos (A)",
+        "Eritroblastos", "Hematíes nucleados", "Neutrófilos en banda", "Cayados", "Linfocitos atípicos",
+        "Linfocitos CD4", "Velocidad de sedimentación", "A la hora", "V.S.1ª hora", "Reticulocitos",
+    ],
+    "glycated and other hemoglobins": [
+        "Hemoglobina A1c (NGSP) (A)", "Hemoglobina A1c (IFCC)", "HbA1c", "Hemoglobina glicada",
+        "Hemoglobina glicosilada", "Hemoglobina A2", "Hemoglobina fetal", "Hemoglobina en heces",
+        "Sangre oculta en heces",
+    ],
+    "glucose that is not fasting blood glucose": [
+        "Glucosa en orina", "U-Glucosa", "Glucosa postprandial", "Glucosa 120 min", "Curva de glucosa",
+        "Sobrecarga oral de glucosa", "Glucosa capilar", "Glucosa 6 fosfato deshidrogenasa", "Glucosa (LCR)",
+        "Índice HOMA", "Insulina",
+    ],
+    "kidney values that are something else": [
+        "Creatinina en orina", "Creatinina orina 24 h", "Aclaramiento de creatinina", "CK (Creatin Quinasa) (A)",
+        "Creatinquinasa", "CPK", "Filtrado Glomerular Renal", "Filtrado glomerular estimado (CKD-EPI)", "FG estimado",
+        "Urea en orina", "Ácido úrico en orina", "Cociente urea/creatinina", "Ácido fólico", "Acido Fólico",
+    ],
+    "lipids that are not HDL": [
+        "Colesterol LDL", "LDL Colesterol", "Colesterol VLDL", "Triglicéridos", "Cociente colesterol total/HDL",
+        "Índice aterogénico", "Factor de riesgo (aterogenicidad)", "Índice de Castelli",
+    ],
+    "liver and protein values that are something else": [
+        "Cociente AST/ALT", "GOT/GPT", "Bilirrubina total", "Bilirrubina directa", "Fosfatasa alcalina ósea",
+        "Isoenzimas de la fosfatasa alcalina", "Fosfatasa ácida", "Prealbúmina", "Microalbúmina", "Microalbuminuria",
+        "Albúmina en orina", "Proteinograma", "Amilasa", "Lipasa", "LDH en líquido pleural", "Isoenzimas de LDH",
+        "Proteína C Reactiva", "Proteínas en orina", "Gamma globulinas", "Alfa 1 globulina", "Inmunoglobulina G",
+    ],
+    "ions and minerals not in the model": [
+        "Calcio", "Calcio (A)", "Calc", "Calcio iónico", "Magnesio", "Hierro", "Ferritina", "Transferrina",
+        "Sodio en orina", "Potasio en orina 24 h", "Cloro en orina", "Fósforo en orina", "Piridoxal fosfato",
+    ],
+    "vitamin D that is not the reserve": [
+        "1,25-Dihidroxivitamina D", "1,25(OH)2 Vitamina D", "Calcitriol", "24,25-Dihidroxivitamina D",
+    ],
+    "other tests": [
+        "Vitamina B12", "Vitamina A", "Vitamina K", "Vitamina E", "TSH", "T4 libre", "PCR", "Fibrinógeno", "INR",
+        "Tiempo de protrombina", "Factor reumatoide", "Inmunoglobulina A en suero", "PSA", "Homocisteína",
+        "Densidad", "Ph", "Nitritos", "Cuerpos cetónicos", "Elastasa pancreática en heces (Elas)",
+    ],
+    "headers and the rest of a PDF": [
+        "Prueba", "Resultado", "Unidades", "Valores de referencia", "Hemograma", "Bioquímica",
+        "Fórmula leucocitaria", "HEMATOLOGÍA", "Nº Muestra", "Fecha de nacimiento", "Paciente", "Page 1 of 5",
+        "Validación", "",
+    ],
+}
 # fmt: on
 
-MATCH_CASES = [(name, variable) for variable, names in MATCHES.items() for name in names]
+
+@pytest.mark.parametrize("variable", MATCHES)
+def test_names_match_their_variable(variable: str) -> None:
+    assert {name: match_name(name) for name in MATCHES[variable] if match_name(name) != variable} == {}
 
 
-@pytest.mark.parametrize(("name", "variable"), MATCH_CASES)
-def test_name_matches_its_variable(name: str, variable: str) -> None:
-    assert match_name(name) == variable
-
-
-@pytest.mark.parametrize("name", NO_MATCH)
-def test_name_matches_nothing(name: str) -> None:
-    assert match_name(name) is None
+@pytest.mark.parametrize("kind", NO_MATCH)
+def test_names_match_nothing(kind: str) -> None:
+    assert {name: match_name(name) for name in NO_MATCH[kind] if match_name(name) is not None} == {}
 
 
 def test_name_pointing_to_two_variables_matches_none() -> None:

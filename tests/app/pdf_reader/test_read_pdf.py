@@ -1,7 +1,8 @@
 """Tests: App - PDF reader - From the PDF to what the app needs (made-up PDFs).
 
 - A made-up blood test gives its values in model units, its age, and its sex if written
-- The mark of a PDF can be within the first bytes, not later; a PDF without any blood value → too_few
+- The mark of a PDF can be within the first bytes, not later
+- Not a blood test (no biomarker, no lab section) → unreadable; a blood test without our values → too_few
 - A PDF without age is accepted (the front asks for it); one out of the ages → too young or too old
 - More values missing than the most given → too_few; impossible values count as there and go to odd
 - A value with an unknown unit is left out; an impossible one is shown as the lab writes it
@@ -35,10 +36,20 @@ def test_mark_too_late_is_refused() -> None:
         read_pdf(b" " * PDF_MARK_WITHIN + blood_test_pdf(), MOST)
 
 
-def test_pdf_without_blood_values_has_too_few() -> None:
+@pytest.mark.parametrize(
+    ("lines", "code"),
+    [
+        (["Factura de la luz", "Consumo de enero: 120 kWh", "Total a pagar: 45 euros"], "unreadable"),
+        (["HORMONAS", "TSH  2.1  µUI/mL", "T4 libre  1.2  ng/dL"], "too_few"),
+        (["SISTEMÁTICO DE ORINA", "Glucosa  Negativo", "Densidad  1020"], "too_few"),
+    ],
+)
+def test_not_a_blood_test_or_one_without_values(lines: list[str], code: str) -> None:
     document = pymupdf.open()
-    document.new_page().insert_text((40, 100), "Analítica de orina, sin valores de sangre: " * 5, fontsize=8)
-    with pytest.raises(AppError, match="too_few"):
+    page = document.new_page()
+    for place, line in enumerate([*lines, "texto de relleno " * 8]):
+        page.insert_text((40, 100 + 15 * place), line, fontsize=10)
+    with pytest.raises(AppError, match=code):
         read_pdf(document.tobytes(), MOST)
 
 

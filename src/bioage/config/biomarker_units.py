@@ -12,7 +12,8 @@ UNIT_REWRITES = [
     (r"mc(?=[gl])",                     "u"),       # "mcg", "mcl"
     (r"^[x*×]",                         ""),        # "x10^3/ul"
     (r"10(e\+?|\*\*?)(\d+)",            r"10^\2"),  # "10e3", "10e+3", "10*3" (UCUM), "10**3"
-    (r"^10(3|6|9|12)(?=/)",             r"10^\1"),  # "103/ul": the superscript was lost
+    (r"^10(3|6|9|12)(?=/|u?l$)",        r"10^\1"),  # "103/ul": the superscript was lost
+    (r"^(10\^\d+)(u?l)$",               r"\1/\2"),  # "x 10³ µl": no slash
     (r"millones|mill",                  "10^6"),
     (r"miles|mil",                      "10^3"),
     (r"(celulas|cells|cels|cel)(?=/)",  ""),        # "10^3cel/ul"
@@ -20,6 +21,7 @@ UNIT_REWRITES = [
     (r"ui|iu",                          "u"),       # international units
     (r"meq",                            "mmol"),    # only the monovalent ions are read in mEq
     (r"(creatinina|creat|cr)$",         ""),        # "mg/g creat"
+    (r"a\d+o?c$",                       ""),        # "U/L a 37 ºC": temperature of the enzymes
 ]
 
 # fmt: off
@@ -82,6 +84,16 @@ LAB_UNITS = {
 
         # PMphosphorus  = 30.97  g/mol
     "phosphorus":           ("mg/dL",           {"mg/dl": 1, "mmol/l": 3.097, "mg/l": 0.1}),
+
+    # Support values (not in the model)
+    "hematocrit":           ("%",               {"%": 1, "l/l": 100}),
+    "mcv":                  ("fL",              {"fl": 1, "um3": 1}),
+    "mch":                  ("pg",              {"pg": 1}),
+        # PMcholesterol = 386.65 g/mol
+    "total_cholesterol":    ("mg/dL",           {"mg/dl": 1, "mmol/l": 38.67, "g/l": 100}),
+    "non_hdl":              ("mg/dL",           {"mg/dl": 1, "mmol/l": 38.67, "g/l": 100}),
+    "total_protein":        ("g/dL",            {"g/dl": 1, "g/l": 0.1}),
+    "globulin":             ("g/dL",            {"g/dl": 1, "g/l": 0.1}),
 }
 # fmt: on
 

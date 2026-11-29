@@ -49,7 +49,9 @@ def read_patient(rows: list[list[str]]) -> Patient:
 
 
 def find_age(lines: list[str]) -> int | None:
-    """Age written in the PDF, e.g. "edad 22 anos".
+    """Age written in the PDF: the number before "años" after "edad", or else the number right after "edad".
+
+    "edad 12 08 1966 60 anos" → 60; "edad 45" → 45; "edad 12 08 1966" → None (a date, not an age).
 
     Args:
         lines: Rows as plain words.
@@ -57,10 +59,15 @@ def find_age(lines: list[str]) -> int | None:
     Returns:
         Age, or None.
     """
-    for line in lines:
-        found = re.search(rf"\b({AGE_LABEL}) (\d{{1,3}})\b", line)
-        if found:
-            return int(found.group(2))
+    patterns = [
+        rf"\b({AGE_LABEL})\b.{{0,40}}?\b(\d{{1,3}}) ?(anos|ano|a)\b",
+        rf"\b({AGE_LABEL}) (\d{{1,3}})\b(?! \d)",
+    ]
+    for pattern in patterns:
+        for line in lines:
+            found = re.search(pattern, line)
+            if found:
+                return int(found.group(2))
     return None
 
 

@@ -31,6 +31,8 @@ def value_of(rows: list[list[str]], variable: str) -> tuple[float, float | None]
         ["Glucosa", "90", "H", "mg/dl"],
         ["Glucosa", "90", "*", "mg/dl", "*", "(70 - 110)"],
         ["S-Glucosa", "90,0", "mg/dL"],
+        ["Glucosa", "* 90", "mg/dL", "60 - 100"],
+        ["Glucosa basal", "90", "mg/dL", "< 100"],
     ],
 )
 def test_number_and_unit_in_any_layout(row: list[str]) -> None:
@@ -62,6 +64,11 @@ def test_first_value_wins() -> None:
 
 def test_count_with_unit() -> None:
     assert value_of([["Linfocitos", "2100", "/µL"]], "lymphocytes") == (2100, 0.001)
+
+
+def test_count_with_unit_after_percent_and_range_without_brackets() -> None:
+    rows = [["Linfocitos:", "34.6 %", "2000 /µl", "1000 - 4500"]]
+    assert value_of(rows, "lymphocytes") == (2000, 0.001)
 
 
 def test_count_without_unit_matching_its_percent() -> None:

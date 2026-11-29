@@ -17,6 +17,19 @@ from bioage.app.pdf_reader.read_patient import Patient, read_patient, to_date
 BIRTH = ["Fecha de nacimiento: 15/06/1980"]
 
 
+@pytest.mark.parametrize(
+    ("row", "age"),
+    [
+        (["Fecha de nacimiento (edad): 12/08/1966 (60 años)"], 60),
+        (["Edad: 45"], 45),
+        (["Edad", "45 a"], 45),
+        (["Edad: 12/08/1966"], None),
+    ],
+)
+def test_written_age(row: list[str], age: int | None) -> None:
+    assert read_patient([row]).age == age
+
+
 def test_written_age_wins() -> None:
     assert read_patient([["DNI:", "Edad: 45 años"], BIRTH, ["Fecha de extracción: 01/01/2024"]]).age == 45
 

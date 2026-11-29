@@ -86,7 +86,9 @@ def page_pieces(page: pymupdf.Page) -> list[Piece]:
 
 
 def group_rows(pieces: list[Piece]) -> list[list[Piece]]:
-    """Pieces → rows: those whose baselines are close, each row from left to right.
+    """Pieces → rows: each piece joins the row of the one before if their baselines are close.
+
+    Compared with the last piece and not the first: a raised superscript ("10⁶") would split the row.
 
     Args:
         pieces: Pieces of a page.
@@ -96,7 +98,7 @@ def group_rows(pieces: list[Piece]) -> list[list[Piece]]:
     """
     rows: list[list[Piece]] = []
     for piece in sorted(pieces, key=lambda piece: piece.baseline):
-        if rows and piece.baseline - rows[-1][0].baseline <= ROW_TOLERANCE:
+        if rows and piece.baseline - rows[-1][-1].baseline <= ROW_TOLERANCE:
             rows[-1].append(piece)
         else:
             rows.append([piece])
@@ -136,7 +138,7 @@ def is_superscript(piece: Piece, before: Piece) -> bool:
     Returns:
         True if it is a superscript.
     """
-    is_digits = piece.text.strip().isdigit()
+    is_digits = piece.text.strip().isdigit() and before.text.rstrip().endswith("10")  # only powers of 10
     is_smaller = piece.size <= before.size * SUPERSCRIPT_SHRINK
     is_higher = before.baseline - piece.baseline >= SUPERSCRIPT_RISE
     is_next = -SUPERSCRIPT_NEAR <= piece.left - before.right <= SUPERSCRIPT_NEAR

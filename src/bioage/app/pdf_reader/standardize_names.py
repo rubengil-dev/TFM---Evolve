@@ -28,7 +28,7 @@ from bioage.config.biomarker_names import (
 URINE_VARIABLES = {"urine_acr"}
 DROPPED_WORDS = set(STOP_WORDS) | set(NOISE_WORDS)
 SAMPLE_PREFIX = re.compile(rf"^\s*({'|'.join(SAMPLE_PREFIXES)})\s*-+\s*", re.IGNORECASE)
-BRACKETS = re.compile(r"\(([^()]*)\)")
+BRACKETS = re.compile(r"\(([^()]*)(?:\)|$)")  # also one left open: "Aspartato aminotransferasa (GOT"
 
 
 def normalize(text: str) -> tuple[str, ...]:
