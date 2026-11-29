@@ -24,6 +24,7 @@ from bioage.app.pdf_reader.convert_units import unit_factor
 from bioage.app.pdf_reader.estimate_missing import estimate_missing
 from bioage.app.pdf_reader.find_sections import fluid_rows
 from bioage.app.pdf_reader.standardize_names import URINE_VARIABLES, match_name
+from bioage.app.validation import is_possible
 from bioage.config.biomarker_names import LAB_NAMES
 from bioage.config.biomarker_units import LAB_UNITS, UREA_PER_UREA_NITROGEN
 from bioage.config.pdf_settings import PERCENT_MATCH
@@ -67,7 +68,8 @@ def extract_values(rows: list[list[str]]) -> dict[str, LabValue]:
 
     Returns:
         Biomarker of the model → its value; missing ones, and those given only as a limit, left out.
-        A missing one is worked out from its pair if the PDF has it (estimate_missing).
+        A missing one is worked out from its pair if the PDF has it (estimate_missing), only from possible values:
+        an impossible one goes to the user, and a pair with it would give a wrong value.
     """
     readings = row_readings(rows)
     found = {variable: first_value(variable, readings.get(variable, [])) for variable in LAB_UNITS}
@@ -76,7 +78,12 @@ def extract_values(rows: list[list[str]]) -> dict[str, LabValue]:
         values[cell] = white_cell(cell, readings.get(cell, []), values.get("leukocytes"))
     values["vitamin_d"] = vitamin_d(values)
     values["urea"] = urea(values)
-    known = {variable: value.number * value.factor for variable, value in values.items() if value and value.factor}
+    in_model = {variable: value.number * value.factor for variable, value in values.items() if value and value.factor}
+    known = {
+        variable: value
+        for variable, value in in_model.items()
+        if variable not in PLAUSIBLE_RANGES or is_possible(variable, value)
+    }
     for variable, value in estimate_missing(known).items():
         if not values.get(variable) or values[variable].factor is None:
             values[variable] = derived(variable, value)
@@ -204,7 +211,8 @@ def first_value(variable: str, readings: list[LabReading]) -> LabValue | None:
 def white_cell(variable: str, readings: list[LabReading], leukocytes: LabValue | None) -> LabValue | None:
     """Readings of a white cell type → its count: the count if the PDF has it, else its % × leukocytes / 100.
 
-    A count without a unit is accepted only if it is its % of the leukocytes (Boadilla writes neither unit).
+    A count without a unit is accepted only if it is its % of the leukocytes (Boadilla writes neither unit),
+    and one with a unit unknown for it gives way to its % ("3,6 G/L" and "60 %": 60 % of the leukocytes).
 
     Args:
         variable: Neutrophils, lymphocytes or monocytes.
@@ -217,8 +225,9 @@ def white_cell(variable: str, readings: list[LabReading], leukocytes: LabValue |
     readings = [reading for reading in readings if not reading.sign]
     total = leukocytes.number * leukocytes.factor if leukocytes and leukocytes.factor else None
     with_unit = [reading for reading in readings if reading.unit and not reading.is_percent]
-    if with_unit:
-        return first_value(variable, with_unit)
+    known_unit = [reading for reading in with_unit if unit_factor(variable, reading.unit) is not None]
+    if known_unit:
+        return first_value(variable, known_unit)
     percents = [reading for reading in readings if reading.is_percent]
     unknown = [reading for reading in readings if not reading.unit and not reading.is_percent]
     if total:
@@ -228,7 +237,9 @@ def white_cell(variable: str, readings: list[LabReading], leukocytes: LabValue |
             return LabValue(variable, matched.text, LAB_UNITS[variable][0], 1)
         if percents:
             return derived(variable, to_number(percents[0].text) * total / 100)
-    return LabValue(variable, unknown[0].text, "", None) if unknown else None
+    if unknown:
+        return LabValue(variable, unknown[0].text, "", None)
+    return first_value(variable, with_unit) if with_unit else None
 
 
 def is_count_of(count: LabReading, percent: LabReading, leukocytes: float) -> bool:

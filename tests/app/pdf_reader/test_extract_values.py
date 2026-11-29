@@ -3,8 +3,9 @@
 - Number and unit in one cell or two, flags between them, glued or not; unit converted with its factor
 - Only a limit ("<0.2") → missing; unknown or missing unit → no factor (doubtful)
 - Blood values not read from sections of other fluids; the albumin/creatinine ratio, yes; the first one wins
-- White cells: the count if it has a unit, or if it is its % of the leukocytes; else from the %;
+- White cells: the count if it has a known unit, or if it is its % of the leukocytes; else from the %;
   without leukocytes, a count without unit is doubtful
+- An impossible value does not work out its pair
 - Vitamin D: the total, or D3 + D2, or D3; urea from urea nitrogen only if urea is missing
 - Numbers: comma or point; "7.130" is thousands only if 7.13 is impossible
 """
@@ -84,6 +85,16 @@ def test_count_and_percent_both_without_unit() -> None:
 def test_count_and_percent_in_two_rows() -> None:
     rows = [LEUKOCYTES, ["Neutrófilos", "3.6", "x10^3/µL"], ["Neutrófilos %", "50", "%"]]
     assert value_of(rows, "neutrophils") == (3.6, 1)
+
+
+def test_count_with_unknown_unit_gives_way_to_its_percent() -> None:
+    rows = [LEUKOCYTES, ["Neutrófilos", "3.6", "G/L"], ["Neutrófilos %", "50", "%"]]
+    assert value_of(rows, "neutrophils") == (3.5, 1)
+
+
+def test_impossible_value_does_not_work_out_its_pair() -> None:
+    rows = [["Hemoglobina", "150", "g/dL"], ["HCM", "30", "pg"]]
+    assert value_of(rows, "erythrocytes") is None
 
 
 def test_count_from_percent() -> None:

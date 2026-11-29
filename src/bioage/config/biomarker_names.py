@@ -155,10 +155,12 @@ NOT_BLOOD = [
     "uroanálisis", "urianálisis", "urocultivo", "coprocultivo", "parásitos",
 ]
 
-# Words of a section title of blood values: after one of these, the values are read again
+# Words of a section title of blood values: after one of these, the values are read again (a fluid section ends)
 BLOOD_SECTIONS = [
     "hematologia", "hemograma", "hematimetria", "hemostasia", "coagulacion", "eritropatologia", "leucocitaria",
     "bioquimica", "quimica", "suero", "sangre", "plasma", "perfil", "metabolismo", "lipidico", "lipidos",
     "lipidograma", "enzimas", "iones", "electrolitos", "proteinas", "hierro", "vitaminas", "hormonas", "hormonal",
     "tiroideo", "tiroidea", "inmunologia", "serologia", "marcadores", "renal", "hepatico", "hepatica",
+    "inmunoquimica", "endocrinologia", "endocrino", "gasometria", "proteinograma", "oligoelementos", "tumorales",
+    "farmacos", "minerales",
 ]
