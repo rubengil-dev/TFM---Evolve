@@ -3,7 +3,7 @@
 - `read_patient`  : Rows → age, sex and date of the blood test; None for what it lacks.
 - `find_age`      : Age written in the PDF ("Edad: 22 años").
 - `find_date`     : First date after a label ("Fecha de nacimiento: 17/Jun/2003").
-- `find_sex`      : Sex written in the PDF ("Sexo: Mujer"), or None if it is not clear.
+- `find_sex`      : Sex written in the PDF ("Sexo: Mujer"), or None if it is not clear; not from a note of both sexes.
 - `to_date`       : Day, month and year as written → date.
 - `years_between` : Whole years from one date to another.
 """
@@ -118,6 +118,8 @@ def find_date(lines: list[str], label: str, analysis: date | None = None) -> dat
 def find_sex(lines: list[str]) -> str | None:
     """Sex written in the PDF, e.g. "sexo mujer"; None if it is missing or not clear ("M").
 
+    A line that names both sexes is a note of reference values ("según sexo: Hombre 13-17 Mujer 12-15"): skipped.
+
     Args:
         lines: Rows as plain words.
 
@@ -125,6 +127,8 @@ def find_sex(lines: list[str]) -> str | None:
         "female", "male" or None.
     """
     for line in lines:
+        if len({SEX_VALUES[word] for word in line.split() if len(word) > 1 and word in SEX_VALUES}) > 1:
+            continue  # a note of reference values, not the sex of the person
         for found in re.finditer(rf"\b({SEX_LABEL}) ([a-z]+)\b", line):
             if found.group(2) in SEX_VALUES:
                 return SEX_VALUES[found.group(2)]

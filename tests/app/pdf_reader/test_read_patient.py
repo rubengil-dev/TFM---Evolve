@@ -5,7 +5,8 @@
 - Without the date of the test there is no age (today is not that day); emission and print dates do not count
 - Date of the test by priority: extraction, then registration, then a plain "Fecha"
 - Dates day-month-year or year-month-day, with numbers, Spanish month names or words, and years of two digits
-- Sex written as a word or a letter; "M" (mujer or masculino) is not clear; a label without a sex is skipped
+- Sex written as a word or a letter; "M" (mujer or masculino) is not clear; a label without a sex is skipped;
+  a note that names both sexes is not the sex
 """
 
 # Imports
@@ -110,3 +111,9 @@ def test_sex(row: list[str], sex: str | None) -> None:
 
 def test_sex_label_without_a_sex_is_skipped() -> None:
     assert read_patient([["Valores según sexo y edad"], ["Sexo: Mujer"]]).sex == "female"
+
+
+def test_note_of_both_sexes_is_not_the_sex() -> None:
+    note = ["Valores de referencia según sexo: Hombre 13-17 Mujer 12-15"]
+    assert read_patient([note]).sex is None
+    assert read_patient([["Sexo: Mujer"], note]).sex == "female"

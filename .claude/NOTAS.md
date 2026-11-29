@@ -23,6 +23,7 @@ Lo que no encaje en esta descripción no va aquí.
 
 ## Ideas y dudas
 - Para el parser: el texto de un valor imposible (`OddValue.text`) solo admite un número ("4,5", "950"); si el PDF trae "9,8 H" o "<5", hay que limpiarlo antes o la lectura falla con un error del servidor.
+- Secciones del parser: si con PDFs de otros labs falla el interruptor de orina (nota con "orina", título con cabeceras o con cifras), que el primer valor solo de sangre (hemoglobina, colesterol, AST…) cierre la sección y que gane la primera lectura con unidad conocida.
 - Mirar el histograma de la diferencia entre edad biológica y real del notebook de edad biológica.
 - Al desplegar: `ROOT` se calcula desde la ruta de `paths.py`, así que `models/` solo se encuentra si el hosting ejecuta desde el repo (instalación editable), no desde un paquete construido.
 - Tras las pruebas con amigos: mirar en los logs cuántos `too_few` llevan 6 o 9 valores que faltan (un bloque entero); si son muchos, pasar a una regla por bloques.

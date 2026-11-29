@@ -8,6 +8,7 @@
 - `unit_of`        : Unit of a number: in its cell, or in the next one.
 - `unit_after`     : Cells after a number → its unit, skipping flags ("H", "*").
 - `is_unit`        : Whether a text looks like a unit.
+- `known_unit`     : Unit as the table knows it: as written, or else without the flags or range after it.
 - `first_value`    : Readings of a biomarker → the first one, unless it is only a limit ("<5").
 - `white_cell`     : Readings of a white cell type → its count, from the count or from its % and the leukocytes.
 - `is_count_of`    : Whether a count is the % of the leukocytes.
@@ -36,6 +37,9 @@ FLAGS = {"*", "h", "l", "a", "b", "↑", "↓", "alto", "bajo"}
 NUMBER = re.compile(r"^\s*[*↑↓]?\s*([<>≤≥]?)\s*(\d+(?:[.,]\d+)*)\s*(.*)$")  # "* 7.5": out of range
 RANGE = re.compile(r"^\s*[<>≤≥]?\s*\d[\d.,]*\s*-\s*\d")  # "3.5 - 7.2"
 POWERS = {"10", "103", "106", "109", "1012"}  # "103/µl" is a unit
+SIGNS = ("<", ">", "≤", "≥")
+FLAG_WORDS = "|".join(sorted((flag for flag in FLAGS if flag.isalpha()), key=len, reverse=True))
+TRAILING_MARK = re.compile(rf"\s*(?:\([^()]*\)|[*↑↓]|(?<!\S)(?:{FLAG_WORDS}))\s*$", re.IGNORECASE)  # "H", "(70-110)"
 NUMBER_START = re.compile(r"(?<=\s)[*↑↓<>≤≥]?\d")  # where a value may start inside the cell of the name
 
 
@@ -128,7 +132,7 @@ def split_name(row: list[str]) -> tuple[str, str, list[str]] | None:
     cell = row[0]
     for start in reversed([found.start() for found in NUMBER_START.finditer(cell)]):
         variable = match_name(cell[:start])
-        if not variable:
+        if not variable or cell[:start].rstrip().endswith(SIGNS):  # "Vitamina D < 20": a limit, not a value
             continue
         name, cells = cell[:start], [cell[start:], *row[1:]]
         readings = cell_readings(cells, "%" in name)
@@ -234,8 +238,29 @@ def first_value(variable: str, readings: list[LabReading]) -> LabValue | None:
     if not readings or readings[0].sign:
         return None
     first = readings[0]
-    unit = first.unit or ""
+    unit = known_unit(variable, first.unit or "")
     return LabValue(variable, first.text, unit, unit_factor(variable, unit))
+
+
+def known_unit(variable: str, unit: str) -> str:
+    """Unit as the table knows it: as the lab writes it, or else without the flags or range after it.
+
+    Only tried when the unit as written is unknown, so a unit well written is never touched:
+    "mg/dL H" → "mg/dL", but "g/L" stays "g/L".
+
+    Args:
+        variable: Biomarker.
+        unit: Unit as the lab writes it.
+
+    Returns:
+        The unit without its marks if that one is known; else the unit as written.
+    """
+    if unit_factor(variable, unit) is not None:
+        return unit
+    cleaned = unit
+    while (shorter := TRAILING_MARK.sub("", cleaned, count=1)) != cleaned:
+        cleaned = shorter
+    return cleaned if cleaned and unit_factor(variable, cleaned) is not None else unit
 
 
 def white_cell(variable: str, readings: list[LabReading], leukocytes: LabValue | None) -> LabValue | None:
@@ -243,6 +268,7 @@ def white_cell(variable: str, readings: list[LabReading], leukocytes: LabValue |
 
     A count without a unit is accepted only if it is its % of the leukocytes (Boadilla writes neither unit),
     and one with a unit unknown for it gives way to its % ("3,6 G/L" and "60 %": 60 % of the leukocytes).
+    Impossible leukocytes are not used: the count would be as wrong as them.
 
     Args:
         variable: Neutrophils, lymphocytes or monocytes.
@@ -254,10 +280,14 @@ def white_cell(variable: str, readings: list[LabReading], leukocytes: LabValue |
     """
     readings = [reading for reading in readings if not reading.sign]
     total = leukocytes.number * leukocytes.factor if leukocytes and leukocytes.factor else None
+    if total is not None and not is_possible("leukocytes", total):
+        total = None  # % × a wrong total would be a wrong count, and the user never sees the leukocytes
     with_unit = [reading for reading in readings if reading.unit and not reading.is_percent]
-    known_unit = [reading for reading in with_unit if unit_factor(variable, reading.unit) is not None]
-    if known_unit:
-        return first_value(variable, known_unit)
+    with_known_unit = [
+        reading for reading in with_unit if unit_factor(variable, known_unit(variable, reading.unit)) is not None
+    ]
+    if with_known_unit:
+        return first_value(variable, with_known_unit)
     percents = [reading for reading in readings if reading.is_percent]
     unknown = [reading for reading in readings if not reading.unit and not reading.is_percent]
     if total:
