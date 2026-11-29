@@ -25,4 +25,5 @@ Todos son decisiones pendientes.
 
 ## Me toca a mí
 - Preguntar al profesor qué hay que demostrar de MLOps.
+- Crear la cuenta de Hugging Face y un Space de tipo Docker, gratuito, antes de la primera subida de la fase 5.
 - Conseguir analíticas de ejemplo de distintos laboratorios españoles para probar el parser (tengo PDFs propios).

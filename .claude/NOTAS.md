@@ -24,9 +24,7 @@ Lo que no encaje en esta descripción no va aquí.
 ## Ideas y dudas
 - Secciones del parser: si con PDFs de otros labs falla el interruptor de orina (nota con "orina", título con cabeceras o con cifras), que el primer valor solo de sangre (hemoglobina, colesterol, AST…) cierre la sección y que gane la primera lectura con unidad conocida.
 - Mirar el histograma de la diferencia entre edad biológica y real del notebook de edad biológica.
-- Al desplegar: `ROOT` se calcula desde la ruta de `paths.py`, así que `models/` solo se encuentra si el hosting ejecuta desde el repo (instalación editable), no desde un paquete construido.
 - Tras las pruebas con amigos: mirar en los logs cuántos `too_few` llevan 6 o 9 valores que faltan (un bloque entero); si son muchos, pasar a una regla por bloques.
-- Al elegir hosting: su proxy guarda las IPs aunque la app no lo haga; mirarlo y ajustar la letra pequeña ("no se guarda nada") si hace falta.
 - Sesgo en los de 18-29: con los bloques juntos, el modelo les quita de 5 a 7 años (mueren más de lo que predice; solo 81 muertes, quizá accidentes y sobredosis que la analítica no ve). Estudiarlo después de la entrega; corregirlo ahora sería ajustar al ruido.
 - Albúmina de 6,0 g/dL (alejandra2, justo en el techo de lo posible): el modelo le quita 12 años de hígado. Mirar en un notebook si conviene recortar cada valor al máximo visto en NHANES antes de predecir; junto con el sesgo de 18-29.
 - Fecha de la analítica: en el laboratorio de ruly1, "Fecha:" es la de impresión y la buena es "Fecha de la valoración". Revisar las etiquetas de la fecha antes de hacer el aviso de la edad: con fecha de nacimiento y sin edad, la edad saldría mal.
