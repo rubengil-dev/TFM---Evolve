@@ -136,7 +136,8 @@ def split_name(row: list[str]) -> tuple[str, str, list[str]] | None:
             continue
         name, cells = cell[:start], [cell[start:], *row[1:]]
         readings = cell_readings(cells, "%" in name)
-        if readings and (readings[0].is_percent or unit_factor(variable, readings[0].unit or "") is not None):
+        unit = known_unit(variable, readings[0].unit or "") if readings else ""
+        if readings and (readings[0].is_percent or unit_factor(variable, unit) is not None):
             return variable, name, cells
     return None
 

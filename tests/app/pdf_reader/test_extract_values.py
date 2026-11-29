@@ -163,6 +163,7 @@ def test_lab_value_number_uses_its_variable() -> None:
     [
         (["Glucosa 95 mg/dL", "70 - 110"], "glucose", 95),
         (["Glucosa 95", "mg/dL"], "glucose", 95),
+        (["Glucosa 95 mg/dL H"], "glucose", 95),
         (["25-OH Vitamina D 30 ng/mL"], "vitamin_d", 30),
         (["Vitamina D 25 OH 30 ng/mL"], "vitamin_d", 30),
     ],
