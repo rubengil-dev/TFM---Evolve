@@ -29,6 +29,7 @@ MATCHES = {
         "CHCM", "CMHC (A)", "CCMH", "MCHC", "C.H.C.M", "Concentr. Hb corpuscular media",
         "Concentración de hemoglobina corpuscular media", "Concentración media de hemoglobina corpuscular",
         "Conc. Hb corpuscular media", "Concentración Hb corp. media", "C.H.C.M.",
+        "Concentracion Hemoglobina Corpuscular",
     ],
     "neutrophils": [
         "Neutrófilos", "Neutrofilos", "NEUTRÓFILOS", "Segmentados (A)", "Neutrófilos segmentados", "Neutrófilos #",
@@ -183,6 +184,7 @@ NO_MATCH = {
     "ions and minerals not in the model": [
         "Calcio", "Calcio (A)", "Calc", "Calcio iónico", "Magnesio", "Hierro", "Ferritina", "Transferrina",
         "Sodio en orina", "Potasio en orina 24 h", "Cloro en orina", "Fósforo en orina", "Piridoxal fosfato",
+        "Calcio corregido (albúmina)",
     ],
     "vitamin D that is not the reserve": [
         "1,25-Dihidroxivitamina D", "1,25(OH)2 Vitamina D", "Calcitriol", "24,25-Dihidroxivitamina D",

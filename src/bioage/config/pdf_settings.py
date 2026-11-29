@@ -17,6 +17,7 @@ SUPERSCRIPT_NEAR = 2.0   # at most this far after the text before
 WORD_GAP = 1.0           # closer than this: same word ("10^3" + "/µL")
 CELL_GAP = 6.0           # further than this: another cell (a space is ~2.8 at size 10)
 CELL_SPACES = r"\s{2,}"  # two spaces or more inside a piece: also another cell ("5.97  10")
+RANGE_CELLS = 2          # at most this many numbers between a value and its unit (SERMAS: low and high)
 
 # Scans
 MIN_TEXT_CHARS = 100

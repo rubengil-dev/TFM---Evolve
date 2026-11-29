@@ -1,6 +1,6 @@
 """Units a Spanish lab gives to each biomarker, and the factor to the unit of the model.
 
-- UNIT_REWRITES: spellings of one unit → one form ("10³/µL", "103/µl" → "10^3/ul")
+- UNIT_REWRITES: spellings of one unit → one form ("10³/µL", "103/µl", "·10^3/µl" → "10^3/ul")
 - LAB_UNITS: biomarker → unit of the model, and lab unit → factor (lab value × factor = model value)
 - UREA_PER_UREA_NITROGEN: urea from urea nitrogen
 """
@@ -10,7 +10,8 @@ UNIT_REWRITES = [
     (r"\.",                             ""),        # "mg/g creat."
     (r"[µμ]",                           "u"),       # micro
     (r"mc(?=[gl])",                     "u"),       # "mcg", "mcl"
-    (r"^[x*×]",                         ""),        # "x10^3/ul"
+    (r"^[x*×·⋅]",                       ""),        # "x10^3/ul", "·10^3/ul"
+    (r"\\s\\",                          "^"),       # "10\S\6/ul": HL7 code of a superscript
     (r"10(e\+?|\*\*?)(\d+)",            r"10^\2"),  # "10e3", "10e+3", "10*3" (UCUM), "10**3"
     (r"^10(3|6|9|12)(?=/|u?l$)",        r"10^\1"),  # "103/ul": the superscript was lost
     (r"^(10\^\d+)(u?l)$",               r"\1/\2"),  # "x 10³ µl": no slash

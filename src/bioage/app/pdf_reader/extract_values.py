@@ -6,7 +6,8 @@
 - `cell_readings`  : Cells after the name → numbers with their unit.
 - `split_number`   : Cell → sign, number and what follows ("<5.0 mg/L" → "<", "5.0", "mg/L"); not ranges or units.
 - `unit_of`        : Unit of a number: in its cell, or in the next one.
-- `unit_after`     : Cells after a number → its unit, skipping flags ("H", "*").
+- `unit_after`     : Cells after a number → its unit, skipping flags ("H", "*") and a range in cells of its own.
+- `is_bare_number` : Whether a cell is only a number ("4.3").
 - `is_unit`        : Whether a text looks like a unit.
 - `known_unit`     : Unit as the table knows it: as written, or else without the flags or range after it.
 - `first_value`    : Readings of a biomarker → the first one, unless it is only a limit ("<5").
@@ -29,11 +30,11 @@ from bioage.app.pdf_reader.standardize_names import URINE_VARIABLES, match_name
 from bioage.app.validation import is_possible
 from bioage.config.biomarker_names import LAB_NAMES
 from bioage.config.biomarker_units import LAB_UNITS, UREA_PER_UREA_NITROGEN
-from bioage.config.pdf_settings import PERCENT_MATCH
+from bioage.config.pdf_settings import PERCENT_MATCH, RANGE_CELLS
 from bioage.config.plausible_ranges import PLAUSIBLE_RANGES
 
 WHITE_CELLS = ["neutrophils", "lymphocytes", "monocytes"]
-FLAGS = {"*", "h", "l", "a", "b", "↑", "↓", "alto", "bajo"}
+FLAGS = {"*", "h", "l", "a", "b", "↑", "↓", "<", ">", "alto", "bajo"}  # "<", ">" alone: out of range (SERMAS)
 NUMBER = re.compile(r"^\s*[*↑↓]?\s*([<>≤≥]?)\s*(\d+(?:[.,]\d+)*)\s*(.*)$")  # "* 7.5": out of range
 RANGE = re.compile(r"^\s*[<>≤≥]?\s*\d[\d.,]*\s*-\s*\d")  # "3.5 - 7.2"
 POWERS = {"10", "103", "106", "109", "1012"}  # "103/µl" is a unit
@@ -112,7 +113,7 @@ def row_readings(rows: list[list[str]]) -> dict[str, list[LabReading]]:
         if not variable and (split := split_name(row)):
             variable, name, cells = split
         if variable and (variable in URINE_VARIABLES or not in_fluid):
-            readings.setdefault(variable, []).extend(cell_readings(cells, "%" in name))
+            readings.setdefault(variable, []).extend(cell_readings(cells, "%" in name, variable))
     return readings
 
 
@@ -135,19 +136,20 @@ def split_name(row: list[str]) -> tuple[str, str, list[str]] | None:
         if not variable or cell[:start].rstrip().endswith(SIGNS):  # "Vitamina D < 20": a limit, not a value
             continue
         name, cells = cell[:start], [cell[start:], *row[1:]]
-        readings = cell_readings(cells, "%" in name)
+        readings = cell_readings(cells, "%" in name, variable)
         unit = known_unit(variable, readings[0].unit or "") if readings else ""
         if readings and (readings[0].is_percent or unit_factor(variable, unit) is not None):
             return variable, name, cells
     return None
 
 
-def cell_readings(cells: list[str], is_percent_row: bool) -> list[LabReading]:
-    """Cells after the name → each number with its unit, in the same cell or the next one.
+def cell_readings(cells: list[str], is_percent_row: bool, variable: str) -> list[LabReading]:
+    """Cells after the name → each number with its unit, in the same cell or a later one.
 
     Args:
         cells: Cells of the row after the name.
         is_percent_row: Whether the name says it is a % ("Neutrófilos %").
+        variable: Biomarker of the row.
 
     Returns:
         Readings, in order; reference ranges in brackets left out.
@@ -158,7 +160,7 @@ def cell_readings(cells: list[str], is_percent_row: bool) -> list[LabReading]:
         if not parts:
             continue
         sign, text, rest = parts
-        unit = unit_of(rest, cells[place + 1 :])
+        unit = unit_of(rest, cells[place + 1 :], variable)
         readings.append(LabReading(sign, text, unit, unit == "%" or (unit is None and is_percent_row)))
     return readings
 
@@ -183,34 +185,59 @@ def split_number(cell: str) -> tuple[str, str, str] | None:
     return found.group(1), found.group(2), found.group(3).strip()
 
 
-def unit_of(rest: str, following: list[str]) -> str | None:
-    """Unit of a number: what follows it in its cell, or the next cell if nothing (or only a flag) follows it.
+def unit_of(rest: str, following: list[str], variable: str) -> str | None:
+    """Unit of a number: what follows it in its cell, or a later cell if nothing (or only a flag) follows it.
 
     Args:
         rest: Text after the number in its cell, e.g. "mg/dl", "H" or "(70 - 110)".
         following: Cells after it.
+        variable: Biomarker of the row.
 
     Returns:
         Unit, or None.
     """
     if is_unit(rest):
         return rest
-    return unit_after(following) if not rest or rest.lower() in FLAGS else None
+    return unit_after(following, variable) if not rest or rest.lower() in FLAGS else None
 
 
-def unit_after(cells: list[str]) -> str | None:
+def unit_after(cells: list[str], variable: str) -> str | None:
     """Cells after a number → its unit: the next cell that is not a flag, if it looks like a unit.
+
+    The range may come between the value and its unit, a number per cell ("5,5", "4.3", "5.6", "10^6/µl"):
+    up to RANGE_CELLS numbers are skipped, and the unit after them counts only if it is known for the biomarker,
+    so that the % of another column is not taken for the unit of a count ("3,1", "44,1", "%").
 
     Args:
         cells: Cells after the number.
+        variable: Biomarker of the row.
 
     Returns:
         Unit, or None.
     """
+    skipped = 0
     for cell in cells:
-        if cell.lower() not in FLAGS:
-            return cell if is_unit(cell) else None
+        if cell.lower() in FLAGS:
+            continue
+        if is_unit(cell):
+            return cell if not skipped or unit_factor(variable, known_unit(variable, cell)) is not None else None
+        if not is_bare_number(cell) or skipped == RANGE_CELLS:
+            return None
+        skipped += 1
     return None
+
+
+def is_bare_number(cell: str) -> bool:
+    """Whether a cell is only a number, as a limit of a range in a cell of its own ("4.3").
+
+    Args:
+        cell: Text of a cell.
+
+    Returns:
+        True if it is a number without sign or anything after it.
+    """
+    parts = split_number(cell)
+    return parts is not None and not parts[0] and not parts[2]
 
 
 def is_unit(text: str) -> bool:
