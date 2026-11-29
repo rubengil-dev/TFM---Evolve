@@ -6,6 +6,7 @@
 - White cells: the count if it has a known unit, or if it is its % of the leukocytes; else from the %;
   without leukocytes, a count without unit is doubtful
 - An impossible value does not work out its pair
+- Name and value in the same cell: split only if the value has a known unit or is a %
 - Vitamin D: the total, or D3 + D2, or D3; urea from urea nitrogen only if urea is missing
 - Numbers: comma or point; "7.130" is thousands only if 7.13 is impossible
 """
@@ -154,3 +155,20 @@ def test_to_number(text: str, variable: str | None, factor: float | None, number
 
 def test_lab_value_number_uses_its_variable() -> None:
     assert LabValue("leukocytes", "7.130", "/µL", 0.001).number == 7130
+
+
+@pytest.mark.parametrize(
+    ("row", "variable", "number"),
+    [
+        (["Glucosa 95 mg/dL", "70 - 110"], "glucose", 95),
+        (["Glucosa 95", "mg/dL"], "glucose", 95),
+        (["25-OH Vitamina D 30 ng/mL"], "vitamin_d", 30),
+        (["Vitamina D 25 OH 30 ng/mL"], "vitamin_d", 30),
+    ],
+)
+def test_name_and_value_in_the_same_cell(row: list[str], variable: str, number: float) -> None:
+    assert extract_values([row])[variable].number == number
+
+
+def test_note_with_numbers_in_the_name_cell_is_not_a_value() -> None:
+    assert "glucose" not in extract_values([["Glucosa 70 a 110"]])

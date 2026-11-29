@@ -2,6 +2,7 @@
 
 - `extract_values` : Rows → value of each biomarker the PDF has, or that its pair gives.
 - `row_readings`   : Rows → every reading of each biomarker, in order, blood ones only outside other fluids.
+- `split_name`     : Row whose first cell is a name and its value ("Glucosa 95 mg/dL") → name and cells after it.
 - `cell_readings`  : Cells after the name → numbers with their unit.
 - `split_number`   : Cell → sign, number and what follows ("<5.0 mg/L" → "<", "5.0", "mg/L"); not ranges or units.
 - `unit_of`        : Unit of a number: in its cell, or in the next one.
@@ -35,6 +36,7 @@ FLAGS = {"*", "h", "l", "a", "b", "↑", "↓", "alto", "bajo"}
 NUMBER = re.compile(r"^\s*[*↑↓]?\s*([<>≤≥]?)\s*(\d+(?:[.,]\d+)*)\s*(.*)$")  # "* 7.5": out of range
 RANGE = re.compile(r"^\s*[<>≤≥]?\s*\d[\d.,]*\s*-\s*\d")  # "3.5 - 7.2"
 POWERS = {"10", "103", "106", "109", "1012"}  # "103/µl" is a unit
+NUMBER_START = re.compile(r"(?<=\s)[*↑↓<>≤≥]?\d")  # where a value may start inside the cell of the name
 
 
 class LabReading(NamedTuple):
@@ -102,9 +104,37 @@ def row_readings(rows: list[list[str]]) -> dict[str, list[LabReading]]:
     readings: dict[str, list[LabReading]] = {}
     for row, in_fluid in fluid_rows(rows):
         variable = match_name(row[0])
+        name, cells = row[0], row[1:]
+        if not variable and (split := split_name(row)):
+            variable, name, cells = split
         if variable and (variable in URINE_VARIABLES or not in_fluid):
-            readings.setdefault(variable, []).extend(cell_readings(row[1:], "%" in row[0]))
+            readings.setdefault(variable, []).extend(cell_readings(cells, "%" in name))
     return readings
+
+
+def split_name(row: list[str]) -> tuple[str, str, list[str]] | None:
+    """Row whose first cell holds the name and its value ("Glucosa 95 mg/dL") → variable, name and cells after it.
+
+    Tried only when the first cell is not a name. It is cut before each number, longest name first
+    ("Vitamina D 25 OH 30 ng/mL" → "Vitamina D 25 OH"), and a cut counts only if its value has a unit known
+    for the variable, or is a %: a note ("Glucosa 70 a 110") is not taken for a value.
+
+    Args:
+        row: Cells of the row.
+
+    Returns:
+        Variable, name and cells from the value on; or None.
+    """
+    cell = row[0]
+    for start in reversed([found.start() for found in NUMBER_START.finditer(cell)]):
+        variable = match_name(cell[:start])
+        if not variable:
+            continue
+        name, cells = cell[:start], [cell[start:], *row[1:]]
+        readings = cell_readings(cells, "%" in name)
+        if readings and (readings[0].is_percent or unit_factor(variable, readings[0].unit or "") is not None):
+            return variable, name, cells
+    return None
 
 
 def cell_readings(cells: list[str], is_percent_row: bool) -> list[LabReading]:
