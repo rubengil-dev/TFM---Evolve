@@ -1,4 +1,4 @@
-# BioAge for Hugging Face Spaces: Node builds the front, then FastAPI serves it with the API on the port 7860
+# BioAge in a container (plan B to Vercel, e.g. Render): Node builds the front, then FastAPI serves it with the API on the port 7860
 
 # Front: built here and thrown away, so that Node does not reach the final image
 FROM node:24-slim AS front
@@ -9,10 +9,10 @@ COPY frontend/ ./
 RUN npm run build
 
 # App: Python with the app dependencies and the web group, without the analysis libraries
-FROM python:3.11-slim
+FROM python:3.12-slim
 COPY --from=ghcr.io/astral-sh/uv:0.13.5 /uv /bin/uv
 
-# Spaces runs the container as the user 1000
+# Not as root: the user 1000, the one most hosts expect
 RUN useradd --create-home --uid 1000 user
 USER user
 WORKDIR /home/user/app

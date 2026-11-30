@@ -182,9 +182,12 @@ TFM/
 ├── .gitattributes                    # Saltos de línea
 ├── .gitignore                        # Archivos fuera de git
 ├── .pre-commit-config.yaml           # Hooks de pre-commit
-├── Dockerfile                        # Imagen para Spaces
+├── .vercelignore                     # Fuera de Vercel
+├── app.py                            # Entrada de Vercel
+├── Dockerfile                        # Imagen Docker (plan B)
 ├── LICENSE                           # Licencia AGPL-3.0
 ├── pyproject.toml                    # Proyecto, dependencias y herramientas
 ├── README.md                         # Presentación del proyecto
-└── uv.lock                           # Versiones exactas (uv)
+├── uv.lock                           # Versiones exactas (uv)
+└── vercel.json                       # Configuración de Vercel
 ```

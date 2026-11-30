@@ -17,9 +17,9 @@ Lo que no encaje en esta descripción no va aquí. Librerías y versiones, coman
 # Contenido
 
 ## Stack
-- **Python 3.11:** la soportan todas las librerías y tiene soporte hasta 2027. Descartado: 3.14, demasiado nueva.
+- **Python 3.12:** antes era 3.11, pero Vercel solo admite 3.12 o superior; con las mismas versiones de librerías, los modelos dan las mismas edades. (Rubén, de acuerdo) Descartado: 3.14, demasiado nueva; que el modelo ignore la versión de Python, dejaría 3.11 en local y 3.12 en producción.
 - **uv:** entorno y dependencias, con `uv.lock` en git. Las dependencias del proyecto son solo las de la app (lo que necesita un modelo guardado para predecir) y el análisis va en el grupo `dev`, para que el hosting gratuito no instale las librerías de entrenamiento. Todo fijado con `==`, porque un modelo guardado solo se carga bien con las mismas versiones. Antes había dos `requirements` mantenidos a mano y un test que comparaba sus versiones; con un solo lock ya no pueden divergir. (Rubén, de acuerdo)
-- **FastAPI y uvicorn, en un grupo aparte (`web`)** y no en las dependencias del proyecto: cada modelo guarda las versiones de esas dependencias y, con FastAPI dentro, actualizar la web obligaría a reentrenar. (Claude, autónomo)
+- **FastAPI y uvicorn, en un grupo aparte (`web`)** y no en las dependencias del proyecto: cada modelo guarda las versiones de esas dependencias y, con FastAPI dentro, actualizar la web obligaría a reentrenar. uv lo instala por defecto (`default-groups`), porque Vercel instala lo que instala uv por defecto, sin `dev`. (Claude, autónomo) Descartado: un `requirements.txt` para Vercel, lo ignora si hay `pyproject.toml`.
 - **NHANES continuo 1999-2018** con la mortalidad pública enlazada hasta 2019: los datos de entrenamiento, descargados como una lista cerrada de ficheros verificada contra el catálogo de la CDC. Descartado: NHANES III, con métodos de laboratorio y formato distintos; mortalidad hasta 2022, de acceso restringido.
 - **scikit-survival y XGBoost:** los modelos de supervivencia. Descartado: el gradient boosting de scikit-survival, unos 46 minutos por entrenamiento frente a segundos.
 - **`Pipeline` de scikit-learn:** el preprocesado se ajusta solo con train, se guarda entero con el modelo y la app aplica exactamente el mismo objeto.
@@ -33,7 +33,7 @@ Lo que no encaje en esta descripción no va aquí. Librerías y versiones, coman
 - **TypeScript en el front:** como los type hints de Python, el editor avisa de los errores antes de abrir la web. (Claude, autónomo)
 - **La imagen para compartir se genera en el navegador** (html-to-image), sin pasar por el servidor: son datos de salud y no se almacenan. (Claude, autónomo)
 - **Fuentes e iconos empaquetados con la app,** no cargados de Google Fonts: un tercero vería quién visita una web de salud. (Claude, autónomo)
-- **Hugging Face Spaces con Docker:** el hosting; pensado para apps de ML, con RAM de sobra para el modelo y sin dormirse a los pocos minutos. Sus límites se comprueban al desplegar, en la fase 5. (Claude, a petición) Descartado: Vercel, el backend Python va en funciones con límite de tamaño, justo para scikit-survival; Render, se duerme a los 15 minutos y tarda ~1 minuto en despertar.
+- **Vercel, plan Hobby gratuito:** el hosting, en `bioage-es.vercel.app` (`bioage.vercel.app` ya estaba cogido). Antes era Hugging Face Spaces con Docker, pero desde julio de 2026 sus Spaces de Docker y Gradio son de pago. FastAPI va en una función de Python y el front lo sirve su CDN. El Dockerfile se queda como plan B. (Rubén, de acuerdo) Descartado: Render, se duerme a los 15 minutos y tarda ~1 minuto en despertar; Gradio con ZeroGPU, obliga a rehacer el front.
 
 ## Otras decisiones
 
@@ -117,6 +117,7 @@ Lo que no encaje en esta descripción no va aquí. Librerías y versiones, coman
 - Los últimos ciclos tienen pocas defunciones por su seguimiento corto.
 
 ## Trampas
+- **Vercel no instala el paquete `bioage`:** ejecuta el código desde su carpeta. Por eso `app.py` en la raíz añade `src/` a la ruta antes de importar la API, y la comprobación de versiones de los modelos pregunta a cada librería su versión en vez de leer la lista de los metadatos del paquete. Mover la API a la raíz no lo arregla: seguiría sin encontrar `bioage`.
 - **Reentrenar los modelos** (entre 5 y 27 minutos, según cómo ande el disco): hay que commitear antes el código y no tocar `src/` mientras entrena. Por qué: cada modelo guarda el commit y lo marca como `-dirty` si `src/` tiene cambios sin commitear, y la marca se calcula al guardar cada modelo, no al empezar. Después, los modelos se commitean aparte.
 - **`src/bioage/modeling/s2_preprocessing` no se puede mover ni renombrar** sin reentrenar, y el paquete `bioage` tampoco. Por qué: los modelos guardados apuntan a su ruta de import.
 - **Los modelos de `models/` no sirven para evaluar.** Por qué: están entrenados con toda Gold, test incluido.
