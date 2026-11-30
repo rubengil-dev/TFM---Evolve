@@ -9,7 +9,7 @@
 import hashlib
 import re
 import subprocess
-from importlib.metadata import requires, version
+from importlib.metadata import PackageNotFoundError, requires, version
 from platform import python_version_tuple
 
 import pandas as pd
@@ -51,7 +51,26 @@ def library_versions() -> dict[str, str]:
         Name → version.
     """
     libraries = [re.split(r"[ ;<>=!~\[]", requirement)[0] for requirement in requires("bioage")]
-    return {"python": ".".join(python_version_tuple()[:2]), **{name: version(name) for name in libraries}}
+    return {name: installed_version(name) for name in ["python", *libraries]}
+
+
+def installed_version(name: str) -> str | None:
+    """Installed version of a library, or of Python (major.minor).
+
+    - Does not need the project installed: Vercel runs it from its folder
+
+    Args:
+        name: Library, or "python".
+
+    Returns:
+        Version, or None if it is not installed.
+    """
+    if name == "python":
+        return ".".join(python_version_tuple()[:2])
+    try:
+        return version(name)
+    except PackageNotFoundError:
+        return None
 
 
 def git(*arguments: str) -> str:

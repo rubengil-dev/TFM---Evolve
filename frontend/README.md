@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5173. The backend has to be running too (`uv run uvicorn bioage.app.api:app` from the root): Vite sends it the `/api` requests. `npm run build` leaves the static site in `dist/`, which FastAPI will serve, and `npm run lint` checks the code.
+Then open http://localhost:5173. The backend has to be running too (`uv run uvicorn bioage.app.api:app` from the root): Vite sends it the `/api` requests. `npm run build` leaves the static site in `dist/`, which FastAPI serves at http://localhost:8000 with the backend (one server, as in the deployment), and `npm run lint` checks the code.
 
 ## Screens
 Every screen opens directly with `?demo=<name>`, with made-up data and without the backend. Best seen at phone size (in the browser's developer tools, device toolbar).
