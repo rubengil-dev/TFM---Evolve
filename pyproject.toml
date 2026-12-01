@@ -6,7 +6,7 @@ readme = "README.md"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
 authors = [{ name = "Rubén Gil" }]
-requires-python = "==3.11.*"
+requires-python = "==3.12.*"
 # App: only what a saved model needs to load and predict (tests/utils/test_provenance.py checks it)
 dependencies = [
     "joblib==1.6.0",
@@ -42,6 +42,14 @@ dev = [
     "requests==2.34.2",
     "xgboost==3.2.0",
 ]
+
+# uv: the web group too by default, so that Vercel installs the server
+[tool.uv]
+default-groups = ["dev", "web"]
+
+# Vercel: where the web server is
+[tool.vercel]
+entrypoint = "app:app"
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14.0"]

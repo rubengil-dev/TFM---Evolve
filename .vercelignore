@@ -1,0 +1,20 @@
+# Files uploaded to Vercel: only what the app needs, so that no data or real blood test gets in
+
+# Everything out
+/*
+
+# Except the app
+!/pyproject.toml
+!/uv.lock
+!/README.md
+!/LICENSE
+!/vercel.json
+!/app.py
+!/src
+!/models
+!/frontend
+
+# And, inside it, what is rebuilt
+/frontend/node_modules
+/frontend/dist
+**/__pycache__

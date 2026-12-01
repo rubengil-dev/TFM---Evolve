@@ -15,6 +15,9 @@ GOLD = DATA / "03_gold"
 # Trained models
 TRAINED_MODELS = ROOT / "models"
 
+# Web interface built by npm (out of git)
+FRONTEND_BUILD = ROOT / "frontend" / "dist"
+
 # Real blood tests (out of git) and the values checked by hand in each one
 REAL_PDFS = ROOT / "private"
 REAL_PDF_VALUES = REAL_PDFS / "values"

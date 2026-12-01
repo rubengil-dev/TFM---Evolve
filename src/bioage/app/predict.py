@@ -8,7 +8,7 @@ import pandas as pd
 from bioage.config.paths import TRAINED_MODELS
 from bioage.modeling.s4_biological_age import biological_age, risk_at_horizon
 from bioage.modeling.s6_group_years import group_years
-from bioage.utils.provenance import library_versions
+from bioage.utils.provenance import installed_version
 
 
 def load_bundle(level: str) -> dict:
@@ -73,11 +73,9 @@ def check_versions(saved: dict[str, str]) -> None:
     Raises:
         RuntimeError: If any version differs.
     """
-    installed = library_versions()
+    installed = {name: installed_version(name) for name in saved}
     different = [
-        f"{name} {saved[name]} saved, {installed.get(name)} installed"
-        for name in saved
-        if saved[name] != installed.get(name)
+        f"{name} {saved[name]} saved, {installed[name]} installed" for name in saved if saved[name] != installed[name]
     ]
     if different:
         raise RuntimeError("Model saved with other library versions: " + "; ".join(different))

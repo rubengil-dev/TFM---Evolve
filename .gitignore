@@ -13,6 +13,9 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 
+# Vercel: link of this folder to its project
+.vercel/
+
 # Secrets and local settings
 .env
 .claude/settings.local.json

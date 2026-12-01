@@ -1,6 +1,6 @@
 # Biological age calculator
 
-A free website that estimates biological age from a real blood test: the user uploads the PDF, gives weight and height and, optionally, answers a short lifestyle questionnaire. The result is an age with its margin and how many years each group of values adds or takes away.
+A free website, at https://bioage-es.vercel.app, that estimates biological age from a real blood test: the user uploads the PDF, gives weight and height and, optionally, answers a short lifestyle questionnaire. The result is an age with its margin and how many years each group of values adds or takes away.
 
 It is not medical advice or a diagnosis.
 
@@ -20,7 +20,7 @@ It is not medical advice or a diagnosis.
 - In progress: testing the PDF reader with more labs, and the deployment.
 
 ## How to install and run
-It needs [uv](https://docs.astral.sh/uv/), which installs Python 3.11 and every dependency. From the repository root:
+It needs [uv](https://docs.astral.sh/uv/), which installs Python 3.12 and every dependency. From the repository root:
 
 ```bash
 uv sync
@@ -31,9 +31,13 @@ uv run uvicorn bioage.app.api:app
 
 - `uv sync` creates `.venv` with the exact versions of `uv.lock`.
 - `bioage.main` downloads NHANES (about 400 MB, resumable), builds the data layers and trains the models in `models/`.
-- `uvicorn` starts the backend of the app; the web interface runs apart (`npm install` and `npm run dev` in `frontend/`, see its README).
+- `uvicorn` starts the app at http://localhost:8000: the backend and, once built (`npm install` and `npm run build` in `frontend/`, see its README), the web interface.
 - Tests that need `data/` are skipped if it does not exist; the rest run with what is in git.
 - The project dependencies are only what the app needs to load a model and predict; the web server is in the `web` group and the analysis and training libraries are in the `dev` group.
+
+The app is deployed on Vercel: `app.py` at the root is its entry point, `vercel.json` builds the web interface and `.vercelignore` lists the only files uploaded, so no data or real blood test leaves the computer. A new version goes live with `npx vercel --prod` from the root.
+
+The `Dockerfile` builds an image of the whole app on port 7860, the plan B for a host that runs containers. To try it locally: `docker build -t bioage .` and `docker run -p 7860:7860 bioage`, then open http://localhost:7860.
 
 To check the code before committing, install the hooks once with `uv run pre-commit install`.
 
