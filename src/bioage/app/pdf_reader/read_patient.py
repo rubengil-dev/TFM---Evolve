@@ -3,6 +3,7 @@
 - `read_patient`  : Rows → age, sex and date of the blood test; None for what it lacks.
 - `find_age`      : Age written in the PDF ("Edad: 22 años").
 - `find_date`     : First date after a label ("Fecha de nacimiento: 17/Jun/2003").
+- `date_below`    : Date in the cell under a label of a header row ("Fecha toma de muestra" over "23/04/2025").
 - `find_sex`      : Sex written in the PDF ("Sexo: Mujer"), or None if it is not clear; not from a note of both sexes.
 - `to_date`       : Day, month and year as written → date.
 - `years_between` : Whole years from one date to another.
@@ -43,7 +44,9 @@ def read_patient(rows: list[list[str]]) -> Patient:
         What the PDF has; None for what it lacks.
     """
     lines = [" ".join(plain_words(" ".join(row))) for row in rows]
-    analysis = next((found for label in ANALYSIS_LABELS if (found := find_date(lines, label))), None)
+    analysis = next(
+        (found for label in ANALYSIS_LABELS if (found := find_date(lines, label) or date_below(rows, label))), None
+    )
     birth = find_date(lines, BIRTH_LABEL, analysis)
     age = find_age(lines)
     if age is None and birth and analysis and birth <= analysis:
@@ -115,8 +118,33 @@ def find_date(lines: list[str], label: str, analysis: date | None = None) -> dat
     return None
 
 
+def date_below(rows: list[list[str]], label: str) -> date | None:
+    """Date in the cell right under a label, when a header row has the labels and the next row their dates.
+
+    Args:
+        rows: Rows of the PDF, each as its cells.
+        label: Regular expression of the label.
+
+    Returns:
+        Date, or None.
+    """
+    for row, below in zip(rows, rows[1:], strict=False):
+        if len(row) != len(below):
+            continue
+        for cell, under in zip(row, below, strict=True):
+            if not re.search(rf"\b({label})", " ".join(plain_words(cell))):
+                continue
+            text = " ".join(plain_words(under))
+            found = DATE.fullmatch(text) or ISO_DATE.fullmatch(text)
+            if found:
+                day, month, year = found.groups() if found.re is DATE else reversed(found.groups())
+                if written := to_date(day, month, year):
+                    return written
+    return None
+
+
 def find_sex(lines: list[str]) -> str | None:
-    """Sex written in the PDF, e.g. "sexo mujer"; None if it is missing or not clear ("M").
+    """Sex written in the PDF, e.g. "sexo mujer" or "sexo 12/02/2003 (22 años) hombre"; None if missing or unclear.
 
     A line that names both sexes is a note of reference values ("según sexo: Hombre 13-17 Mujer 12-15"): skipped.
 
@@ -129,7 +157,7 @@ def find_sex(lines: list[str]) -> str | None:
     for line in lines:
         if len({SEX_VALUES[word] for word in line.split() if len(word) > 1 and word in SEX_VALUES}) > 1:
             continue  # a note of reference values, not the sex of the person
-        for found in re.finditer(rf"\b({SEX_LABEL}) ([a-z]+)\b", line):
+        for found in re.finditer(rf"\b({SEX_LABEL})(?: \d+| anos| ano)* ([a-z]+)\b", line):
             if found.group(2) in SEX_VALUES:
                 return SEX_VALUES[found.group(2)]
             if found.group(2) == "m":  # "mujer" or "masculino"

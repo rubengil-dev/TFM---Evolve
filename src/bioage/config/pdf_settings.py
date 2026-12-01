@@ -30,11 +30,11 @@ PERCENT_MATCH = 0.1
 
 # Patient: labels before the age, the dates and the sex (regular expressions on plain words, see plain_words)
 AGE_LABEL = r"edad"
-BIRTH_LABEL = r"nacimiento|f(echa)? nac|nacido|nacida"
+BIRTH_LABEL = r"nacimiento|f(echa)? nac|fnac|nacido|nacida"
 ANALYSIS_LABELS = [  # by priority: the day the blood was taken first
     r"extraccion|toma|obtencion|recogida",
     r"registro|recepcion|entrada",
-    r"fecha(?! (de )?(nacimiento|nac|emision|impresion|informe|validacion|salida))",
+    r"fecha(?! (de )?(nacimiento|nac|emision|edicion|impresion|informe|validacion|salida))",
 ]
 SEX_LABEL = r"sexo|genero"
 SEX_VALUES = {

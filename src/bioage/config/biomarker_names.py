@@ -11,7 +11,8 @@
 STOP_WORDS = ["de", "del", "la", "el", "los", "las", "y", "en", "a", "al"]
 NOISE_WORDS = [
     "suero", "serico", "serica", "plasma", "plasmatico", "plasmatica", "sangre", "venosa",
-    "basal", "ayunas", "recuento", "numero", "n", "valor", "absoluto", "absolutos", "abs", "total",
+    "basal", "ayunas", "recuento", "numero", "n", "valor", "absoluto", "absolutos", "abs", "total", "totales",
+    "pl", "edta",  # "Glucosa, Suero/Pl", "sangre EDTA"
 ]
 # Short forms rewritten before comparing: lab word → word in the list
 ALIASES = {
@@ -70,11 +71,11 @@ LAB_NAMES = {
                               "lipoproteínas alta densidad"],
                              ["ldl", "vldl", "no", "cociente", "índice", "ratio", "riesgo", "aterogénico",
                               "aterogenicidad", "subfracciones", "hdl2", "hdl3"]),
-    "ast":                  (["ast", "got", "asat", "sgot", "got ast", "ast got", "asat got", "got asat", "aspartato aminotransferasa", "aspartato transaminasa",
+    "ast":                  (["ast", "got", "asat", "sgot", "got ast", "ast got", "asat got", "got asat", "aspartato aminotransferasa", "aspartato amino transferasa", "aspartato transaminasa",
                               "transaminasa got", "transaminasa ast", "transaminasa oxalacética",
                               "transaminasa glutámico oxalacética", "glutámico oxalacética transaminasa"],
                              ["cociente", "índice", "ratio", "alt", "gpt", "alat"]),
-    "alt":                  (["alt", "gpt", "alat", "sgpt", "gpt alt", "alt gpt", "alat gpt", "gpt alat", "alanina aminotransferasa", "alanina transaminasa",
+    "alt":                  (["alt", "gpt", "alat", "sgpt", "gpt alt", "alt gpt", "alat gpt", "gpt alat", "alanina aminotransferasa", "alanina amino transferasa", "alanina transaminasa",
                               "transaminasa gpt", "transaminasa alt", "transaminasa pirúvica",
                               "transaminasa glutámico pirúvica", "glutámico pirúvica transaminasa"],
                              ["cociente", "índice", "ratio", "ast", "got", "asat"]),
@@ -126,9 +127,9 @@ PARSER_NAMES = {
                              ["hdl", "ldl", "vldl", "no", "cociente", "índice", "ratio", "riesgo"]),
     "non_hdl":              (["colesterol no hdl", "no hdl", "col no hdl"],
                              ["cociente", "índice", "ratio"]),
-    "total_protein":        (["proteínas totales", "proteínas", "proteína", "prot totales", "proteinemia"],
+    "total_protein":        (["proteínas", "proteína", "prot totales", "proteinemia"],
                              ["c", "reactiva", "pcr", "electroforesis", "fijadora", "cociente"]),
-    "globulin":             (["globulinas", "globulina", "globulinas totales"],
+    "globulin":             (["globulinas", "globulina"],
                              ["alfa", "beta", "gamma", "a1", "a2", "fijadora", "tiroxina", "sexual", "shbg",
                               "inmunoglobulina", "cociente", "albúmina"]),
 
