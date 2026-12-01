@@ -34,6 +34,7 @@ Lo que no encaje en esta descripción no va aquí. Librerías y versiones, coman
 - **La imagen para compartir se genera en el navegador** (html-to-image), sin pasar por el servidor: son datos de salud y no se almacenan. (Claude, autónomo)
 - **Fuentes e iconos empaquetados con la app,** no cargados de Google Fonts: un tercero vería quién visita una web de salud. (Claude, autónomo)
 - **Vercel, plan Hobby gratuito:** el hosting, en `bioage-es.vercel.app` (`bioage.vercel.app` ya estaba cogido). Antes era Hugging Face Spaces con Docker, pero desde julio de 2026 sus Spaces de Docker y Gradio son de pago. FastAPI va en una función de Python y el front lo sirve su CDN. El Dockerfile se queda como plan B. (Rubén, de acuerdo) Descartado: Render, se duerme a los 15 minutos y tarda ~1 minuto en despertar; Gradio con ZeroGPU, obliga a rehacer el front.
+- **Servidor de Vercel en París (`cdg1`):** el plan gratuito deja una sola región y por defecto es Washington; París es la más cercana a España dentro de la UE, así que los datos de salud no cruzan el Atlántico y cada petición tarda menos. (Rubén, de acuerdo) Descartado: Londres, fuera de la UE.
 
 ## Otras decisiones
 

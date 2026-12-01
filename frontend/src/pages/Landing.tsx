@@ -85,6 +85,18 @@ function FinePrint() {
         <p className="mt-3 font-medium text-moss">IMPORTANTE: al subir el PDF con tu analítica aceptas que lo use para esto.</p>
       </section>
       <section>
+        <h3 className="mb-1 font-medium text-moss">¿Qué guarda el sitio donde está alojada la web?</h3>
+        <p>
+          Para publicar la web he tenido que alojarla en un servidor, y he elegido Vercel, con el servidor en París. Que yo sepa, Vercel
+          registra datos técnicos de cada visita, como tu dirección IP y la ciudad y el país que se deducen de ella, y los guarda el tiempo
+          mínimo necesario, sin concretar cuánto. Puedes comprobarlo en su{' '}
+          <a href={HOST_PRIVACY} target="_blank" rel="noreferrer" className="text-emerald underline">
+            política de privacidad
+          </a>
+          .
+        </p>
+      </section>
+      <section>
         <h3 className="mb-1 font-medium text-moss">¿Cómo calculo la edad biológica?</h3>
         <p>
           Con datos de encuestas públicas de salud de EE. UU. (NHANES, 1999-2018) he entrenado un modelo de IA que predice el riesgo de
@@ -104,6 +116,7 @@ function FinePrint() {
 }
 
 const REPOSITORY = 'https://github.com/rubengil-dev/TFM---Evolve'
+const HOST_PRIVACY = 'https://vercel.com/legal/privacy-policy'
 
 /** Scrolls to the fine print without leaving #letra-pequena in the address, so a reload opens at the top. */
 function showFinePrint(event: MouseEvent<HTMLAnchorElement>) {
