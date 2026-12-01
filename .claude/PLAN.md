@@ -37,14 +37,10 @@ Lo que no encaje en esta descripción no va aquí. Las decisiones pendientes no 
   - [x] Parser del PDF: nombres, unidades, secciones, edad y sexo, y valores desde su pareja; probado con los PDFs reales y con test de regresión. La pantalla de revisión no hizo falta.
   - [x] Resultado: edad ± margen, tablas de grupos y de hábitos, compartir y descargar.
   - [x] Entrega 04: `docs/entregas/04_diseno_frontal_ux.md` con capturas de la app.
-- [*] **Fase 5, despliegue:** web pública en Vercel, gratis.
-  - [x] FastAPI sirve el React compilado: una sola URL, probada en local sin Docker.
-  - [x] Dockerfile, que queda como plan B.
-  - [x] Paso a Python 3.12, el mínimo de Vercel, con los modelos guardados de nuevo.
-  - [x] Subida a Vercel: pública en `bioage-es.vercel.app`, con la misma edad que en local.
-  - [ ] Prueba de la URL pública con un PDF real desde el móvil, midiendo cuánto tarda en despertar.
-  - [ ] Letra pequeña: ajustar "no se guarda nada" si Vercel guarda las IPs.
-- [ ] **Fase 6, textos:** revisión completa de todos los textos de todas las pantallas, también las de error, con la app ya desplegada.
+- [x] **Fase 5, despliegue:** web pública y gratis en `bioage-es.vercel.app`.
+  - [x] FastAPI sirve el React compilado; Python 3.12; Vercel con el servidor en París y Docker como plan B.
+  - [x] Probada con PDFs reales desde el ordenador y el móvil; la letra pequeña dice qué guarda el hosting.
+- [*] **Fase 6, textos:** revisión completa de todos los textos de todas las pantallas, también las de error, con la app ya desplegada.
 - [ ] **Fase 7, MLOps:** versionado de datos y de modelos; los tests, la CI y la trazabilidad ya están hechos en la fase 3. Va después de la Entrega 04, salvo que el profesor lo pida antes *(se afina al llegar)*
   - [/] DVC para los datos y el pipeline: una etapa por paso, llamando al código actual; los modelos siguen en git y DVC solo anota su huella; la descarga no se borra al repetir. Es el versionado de datos que pide el máster: liga cada modelo a sus datos y detecta cambios en los ficheros de la CDC. Al añadirlo, quitar `code_version` de `utils/provenance.py`: DVC ya anota la huella del código.
   - [/] MLflow: una función de registro llamada desde los notebooks y desde el paso del modelo, sin tocar la evaluación. Hoy los resultados solo viven en las salidas de los notebooks.
