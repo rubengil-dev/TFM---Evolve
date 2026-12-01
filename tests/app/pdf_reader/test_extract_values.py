@@ -254,3 +254,8 @@ def test_sample_after_a_comma_and_arrows_as_control_characters() -> None:
         ["RESULTADO....", "11,46 \x93", "ng/mL"],
     ]
     assert (value_of(rows, "glucose"), value_of(rows, "vitamin_d")) == ((91, 1), (11.46, 1))
+
+
+def test_value_over_its_name_after_a_mark() -> None:
+    rows = [["‡", "92", "mg/dl"], ["Glucosa plasma"], ["‡", ">90", "ml/min/1.73"], ["Filtrado glomerular"]]
+    assert value_of(rows, "glucose") == (92, 1)
