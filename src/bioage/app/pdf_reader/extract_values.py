@@ -2,6 +2,7 @@
 
 - `extract_values` : Rows → value of each biomarker the PDF has, or that its pair gives.
 - `row_readings`   : Rows → every reading of each biomarker, in order, blood ones only outside other fluids.
+- `is_mark`        : Whether a cell is only a mark ("‡"): the name of its value is in the row below (Quirón).
 - `title_above`    : Rows above a "RESULTADO" row → the biomarker of its title ("(LC) GLUCOSA / SUERO").
 - `split_name`     : Row whose first cell is a name and its value ("Glucosa 95 mg/dL") → name and cells after it.
 - `cell_readings`  : Cells after the name → numbers with their unit.
@@ -119,9 +120,23 @@ def row_readings(rows: list[list[str]]) -> dict[str, list[LabReading]]:
             variable, name, cells = split
         if normalize(row[0]) == RESULT_WORDS:
             variable, name = title_above([row for row, _ in labelled[:place]])
+        elif is_mark(row[0]) and place + 1 < len(labelled) and len(below := labelled[place + 1][0]) == 1:
+            variable, name = match_name(below[0]), below[0]  # Quirón: "‡ 92 mg/dl" over "Glucosa plasma"
         if variable and (variable in URINE_VARIABLES or not in_fluid):
             readings.setdefault(variable, []).extend(cell_readings(cells, "%" in name, variable))
     return readings
+
+
+def is_mark(cell: str) -> bool:
+    """Whether a cell is only a mark ("‡", "†"), without letters or digits: in its row the name is the row below.
+
+    Args:
+        cell: First cell of a row.
+
+    Returns:
+        True if it is a mark.
+    """
+    return bool(cell.strip()) and not any(char.isalnum() for char in cell)
 
 
 def title_above(rows: list[list[str]]) -> tuple[str | None, str]:
