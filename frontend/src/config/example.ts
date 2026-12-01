@@ -50,7 +50,7 @@ const DEMOS: Record<string, Demo> = {
     },
   },
   odd_value: { screen: 'odd_value', reading: EXAMPLE_READING },
-  impossible: { screen: 'impossible' },
+  impossible: { screen: 'impossible', reading: EXAMPLE_READING },
   impossible_bmi: { screen: 'impossible_bmi', answers: { weight: 300, height: 120 } },
   too_young: { screen: 'too_young' },
   too_old: { screen: 'too_old' },

@@ -47,11 +47,12 @@ TFM/
 │   │   ├── components/
 │   │   │   ├── CellBackground.tsx    # Fondo de células
 │   │   │   ├── ChoiceCards.tsx       # Tarjetas de opciones
+│   │   │   ├── CrownIcon.tsx         # Corona
+│   │   │   ├── GreyNote.tsx          # Bocadillo gris
 │   │   │   ├── GroupIcon.tsx         # Icono de cada grupo
 │   │   │   ├── ImpossibleValue.tsx   # Ventana de valor imposible
 │   │   │   ├── Logo.tsx              # Logo
 │   │   │   ├── NumberSlider.tsx      # Barra de números
-│   │   │   ├── OgreIcon.tsx          # Ogro
 │   │   │   ├── OrganIcons.tsx        # Iconos anatómicos
 │   │   │   ├── ProgressBar.tsx       # Barra de progreso
 │   │   │   ├── ShareButtons.tsx      # Compartir y descargar
@@ -66,7 +67,7 @@ TFM/
 │   │   │   └── variables.ts          # Nombres de los valores
 │   │   ├── pages/
 │   │   │   ├── ErrorScreen.tsx       # Errores
-│   │   │   ├── ImpossibleBmi.tsx     # Ogro editable
+│   │   │   ├── ImpossibleBmi.tsx     # Peso y talla imposibles
 │   │   │   ├── Landing.tsx           # Portada
 │   │   │   ├── Loading.tsx           # Carga
 │   │   │   ├── Questionnaire.tsx     # Cuestionario

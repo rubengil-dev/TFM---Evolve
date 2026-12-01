@@ -18,8 +18,8 @@ import { buildPerson, missingFrom, withCorrection } from './utils/person'
 
 export type Screen = 'landing' | 'reading' | 'odd_value' | 'questions' | 'calculating' | 'result' | ErrorKind
 
-// Shortest time the loading screen before the result is shown; the one of the PDF lasts what reading it takes
-const CALCULATING_MS = 1000
+// Shortest time of both loading screens, so the helix is seen whole
+const LOADING_MS = 1000
 
 export default function App() {
   const [demo] = useState(startingDemo)
@@ -47,7 +47,7 @@ export default function App() {
     retryRef.current = () => start(chosenMode, file)
     setScreen('reading')
     try {
-      const read = await readPdf(file, chosenMode)
+      const read = await atLeast(LOADING_MS, readPdf(file, chosenMode))
       setReading(read)
       setScreen(read.odd.length > 0 ? 'odd_value' : 'questions')
     } catch (error) {
@@ -55,7 +55,7 @@ export default function App() {
     }
   }
 
-  // Values not corrected, or still impossible, stay in the window
+  // Values still impossible after the correction stay in the window
   async function correctValues(corrections: Corrections) {
     if (!reading) return
     const sent = reading.odd.filter((odd) => odd.variable in corrections).map((odd) => ({ ...odd, text: corrections[odd.variable] }))
@@ -79,7 +79,7 @@ export default function App() {
     retryRef.current = () => finish(given)
     setScreen('calculating')
     try {
-      setResult(await atLeast(CALCULATING_MS, calculate(buildPerson(reading, given, mode))))
+      setResult(await atLeast(LOADING_MS, calculate(buildPerson(reading, given, mode))))
       setScreen('result')
     } catch (error) {
       setScreen(errorScreen(error))
@@ -97,7 +97,7 @@ export default function App() {
       {screen === 'questions' && reading && (
         <Questionnaire mode={mode} missing={missingFrom(reading)} startAt={startAt} onDone={finish} onExit={home} />
       )}
-      {screen === 'calculating' && <Loading title="Calculando tu edad" durationMs={CALCULATING_MS} />}
+      {screen === 'calculating' && <Loading title="Calculando tu edad biológica" durationMs={LOADING_MS} />}
       {screen === 'result' && result && (
         <>
           <Result result={result} />
@@ -107,7 +107,15 @@ export default function App() {
       {screen === 'impossible_bmi' && (
         <ImpossibleBmi answers={answers} onCorrected={(weight, height) => finish({ ...answers, weight, height })} onHome={home} />
       )}
-      {isError(screen) && screen !== 'impossible_bmi' && <ErrorScreen kind={screen} answers={answers} onUpload={(file) => start(mode, file)} onRetry={() => retryRef.current()} onHome={home} />}
+      {isError(screen) && screen !== 'impossible_bmi' && (
+        <ErrorScreen
+          kind={screen}
+          onUpload={(file) => start(mode, file)}
+          onRetry={() => retryRef.current()}
+          onCorrect={() => setScreen('odd_value')}
+          onHome={home}
+        />
+      )}
     </>
   )
 }

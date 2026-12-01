@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import ChoiceCards from '../components/ChoiceCards'
 import NumberSlider from '../components/NumberSlider'
+import GreyNote from '../components/GreyNote'
 import ProgressBar from '../components/ProgressBar'
 import type { ErrorKind } from '../config/errors'
 import { MAX_AGE, MIN_AGE } from '../config/limits'
@@ -17,6 +18,9 @@ type Props = { mode: Mode; missing: string[]; startAt?: string; onDone: (answers
 
 const AUTO_ADVANCE_MS = 280
 const BODY_MEASURES = ['weight', 'height']
+
+// Titles longer than this get a smaller font, so they fit in two lines on a phone
+const LONG_TITLE = 40
 
 export default function Questionnaire({ mode, missing, startAt, onDone, onExit }: Props) {
   const questions = QUESTIONS.filter(
@@ -80,7 +84,7 @@ export default function Questionnaire({ mode, missing, startAt, onDone, onExit }
       <ProgressBar current={index + 1} total={questions.length} onBack={back} />
 
       <section key={question.id} className="animate-enter mt-10 flex flex-1 flex-col">
-        <h1 className="font-display text-3xl leading-tight font-medium text-mist">{question.title}</h1>
+        <h1 className={`font-display leading-tight font-medium text-mist ${question.title.length > LONG_TITLE ? 'text-[22px]' : 'text-3xl'}`}>{question.title}</h1>
         {question.hint ? <p className="mt-2 mb-8 text-sm text-moss">{question.hint}</p> : <div className="mb-8" />}
 
         {question.kind === 'choice' ? (
@@ -98,6 +102,11 @@ export default function Questionnaire({ mode, missing, startAt, onDone, onExit }
           </>
         )}
 
+        {question.note && (
+          <div className="mt-auto pt-10">
+            <GreyNote text={question.note} />
+          </div>
+        )}
       </section>
     </main>
   )

@@ -12,6 +12,8 @@ const HEIGHT = 220
 const STRAND_A = '#34d399'
 const STRAND_B = '#a7f3d0'
 const RUNG = 'rgba(157, 181, 170, 0.25)'
+// Titles longer than this get a smaller font, so they fit in one line on a phone
+const LONG_TITLE = 22
 
 export default function Loading({ title, durationMs }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -44,7 +46,7 @@ export default function Loading({ title, durationMs }: Props) {
   return (
     <main className="flex min-h-full flex-col items-center justify-center px-6 text-center" aria-live="polite">
       <canvas ref={canvasRef} aria-hidden="true" style={{ width: WIDTH, height: HEIGHT }} />
-      <h1 className="mt-6 font-display text-3xl font-medium text-mist">{title}</h1>
+      <h1 className={`mt-6 font-display font-medium text-mist ${title.length > LONG_TITLE ? 'text-[22px]' : 'text-3xl'}`}>{title}</h1>
       {durationMs !== undefined && <p className="mt-2 text-sm text-moss tabular-nums">{percent} %</p>}
     </main>
   )

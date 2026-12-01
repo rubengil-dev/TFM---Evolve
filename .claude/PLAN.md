@@ -40,8 +40,8 @@ Lo que no encaje en esta descripción no va aquí. Las decisiones pendientes no 
 - [x] **Fase 5, despliegue:** web pública y gratis en `bioage-es.vercel.app`.
   - [x] FastAPI sirve el React compilado; Python 3.12; Vercel con el servidor en París y Docker como plan B.
   - [x] Probada con PDFs reales desde el ordenador y el móvil; la letra pequeña dice qué guarda el hosting.
-- [*] **Fase 6, textos:** revisión completa de todos los textos de todas las pantallas, también las de error, con la app ya desplegada.
-- [ ] **Fase 7, MLOps:** versionado de datos y de modelos; los tests, la CI y la trazabilidad ya están hechos en la fase 3. Va después de la Entrega 04, salvo que el profesor lo pida antes *(se afina al llegar)*
+- [x] **Fase 6, textos:** revisión completa de los textos de todas las pantallas, con la ventana de peso y talla, la corona y "¿De dónde sale tu edad?" en el resultado.
+- [*] **Fase 7, MLOps:** versionado de datos y de modelos; los tests, la CI y la trazabilidad ya están hechos en la fase 3. Va después de la Entrega 04, salvo que el profesor lo pida antes *(se afina al llegar)*
   - [/] DVC para los datos y el pipeline: una etapa por paso, llamando al código actual; los modelos siguen en git y DVC solo anota su huella; la descarga no se borra al repetir. Es el versionado de datos que pide el máster: liga cada modelo a sus datos y detecta cambios en los ficheros de la CDC. Al añadirlo, quitar `code_version` de `utils/provenance.py`: DVC ya anota la huella del código.
   - [/] MLflow: una función de registro llamada desde los notebooks y desde el paso del modelo, sin tocar la evaluación. Hoy los resultados solo viven en las salidas de los notebooks.
   - [x] En los textos de los notebooks, "Base" pasa a "Routine" y las cifras escritas, al día con sus salidas.
