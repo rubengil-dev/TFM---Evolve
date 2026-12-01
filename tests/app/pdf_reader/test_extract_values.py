@@ -224,3 +224,33 @@ def test_marks_after_a_unit_are_dropped(cell: str) -> None:
 def test_units_without_marks_are_not_touched(row: list[str], variable: str, unit: str, factor: float | None) -> None:
     value = extract_values([row])[variable]
     assert (value.unit, value.factor) == (unit, factor)
+
+
+def test_value_in_a_result_row_under_its_title() -> None:
+    rows = [
+        ["(LC) GLUCOSA / SUERO"],
+        ["Amparado por la acreditación Enac."],
+        ["Espectrofotometría Ultravioleta-Visible"],
+        ["RESULTADO........................", "85", "mg/dL", "(74-106)"],
+    ]
+    assert value_of(rows, "glucose") == (85, 1)
+
+
+def test_result_row_without_a_title_of_the_model_is_not_taken_for_the_one_before() -> None:
+    rows = [
+        ["(LC) GLUCOSA / SUERO"],
+        ["RESULTADO........................", "85", "mg/dL"],
+        ["(LC) FERRITINA / SUERO"],
+        ["Quimioluminiscencia"],
+        ["RESULTADO........................", "138,40", "ng/mL"],
+    ]
+    assert value_of(rows, "glucose") == (85, 1)
+
+
+def test_sample_after_a_comma_and_arrows_as_control_characters() -> None:
+    rows = [
+        ["Glucosa, Suero/Pl", "91", "mg/dL"],
+        ["(LC) VITAMINA D 25-OH / SUERO"],
+        ["RESULTADO....", "11,46 \x93", "ng/mL"],
+    ]
+    assert (value_of(rows, "glucose"), value_of(rows, "vitamin_d")) == ((91, 1), (11.46, 1))

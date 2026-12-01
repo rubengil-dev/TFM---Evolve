@@ -81,6 +81,8 @@ body,
 
 html {
   scroll-behavior: smooth;
+  /* Already dark: browsers must not force their dark mode on it */
+  color-scheme: only dark;
 }
 
 body {

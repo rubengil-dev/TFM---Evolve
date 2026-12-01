@@ -117,3 +117,17 @@ def test_note_of_both_sexes_is_not_the_sex() -> None:
     note = ["Valores de referencia según sexo: Hombre 13-17 Mujer 12-15"]
     assert read_patient([note]).sex is None
     assert read_patient([["Sexo: Mujer"], note]).sex == "female"
+
+
+def test_sex_and_birth_date_after_one_label() -> None:
+    rows = [["Fnac - Sexo:", "12/02/2003 - (22 Años) Hombre"], ["Fecha:", "2025-11-11 10:17"]]
+    assert read_patient(rows) == Patient(22, "male", date(2025, 11, 11))
+
+
+def test_date_of_the_test_under_its_label_in_a_header_row() -> None:
+    rows = [
+        ["Fecha Nacimiento : 12/02/2003"],
+        ["Nº Análisis", "Fecha toma de muestra", "Fecha recepción", "Fecha edición"],
+        ["W01361591", "23/04/2025", "24/04/2025", "25/04/2025"],
+    ]
+    assert read_patient(rows) == Patient(22, None, date(2025, 4, 23))

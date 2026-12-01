@@ -2,6 +2,7 @@
 
 - `extract_values` : Rows → value of each biomarker the PDF has, or that its pair gives.
 - `row_readings`   : Rows → every reading of each biomarker, in order, blood ones only outside other fluids.
+- `title_above`    : Rows above a "RESULTADO" row → the biomarker of its title ("(LC) GLUCOSA / SUERO").
 - `split_name`     : Row whose first cell is a name and its value ("Glucosa 95 mg/dL") → name and cells after it.
 - `cell_readings`  : Cells after the name → numbers with their unit.
 - `split_number`   : Cell → sign, number and what follows ("<5.0 mg/L" → "<", "5.0", "mg/L"); not ranges or units.
@@ -26,7 +27,7 @@ from typing import NamedTuple
 from bioage.app.pdf_reader.convert_units import unit_factor
 from bioage.app.pdf_reader.estimate_missing import estimate_missing
 from bioage.app.pdf_reader.find_sections import fluid_rows
-from bioage.app.pdf_reader.standardize_names import URINE_VARIABLES, match_name
+from bioage.app.pdf_reader.standardize_names import URINE_VARIABLES, match_name, normalize
 from bioage.app.validation import is_possible
 from bioage.config.biomarker_names import LAB_NAMES
 from bioage.config.biomarker_units import LAB_UNITS, UREA_PER_UREA_NITROGEN
@@ -35,6 +36,9 @@ from bioage.config.plausible_ranges import PLAUSIBLE_RANGES
 
 WHITE_CELLS = ["neutrophils", "lymphocytes", "monocytes"]
 FLAGS = {"*", "h", "l", "a", "b", "↑", "↓", "<", ">", "alto", "bajo"}  # "<", ">" alone: out of range (SERMAS)
+FLAGS |= {"\x91", "\x92", "\x93", "\x94"}  # Echevarne arrows, read as control characters
+RESULT_WORDS = ("resultado",)  # Echevarne: name in a title row, value in a "RESULTADO....." row under it
+RESULT_LOOKBACK = 4  # most rows between that title and its "RESULTADO" row
 NUMBER = re.compile(r"^\s*[*↑↓]?\s*([<>≤≥]?)\s*(\d+(?:[.,]\d+)*)\s*(.*)$")  # "* 7.5": out of range
 RANGE = re.compile(r"^\s*[<>≤≥]?\s*\d[\d.,]*\s*-\s*\d")  # "3.5 - 7.2"
 POWERS = {"10", "103", "106", "109", "1012"}  # "103/µl" is a unit
@@ -107,14 +111,37 @@ def row_readings(rows: list[list[str]]) -> dict[str, list[LabReading]]:
         Biomarker → its readings.
     """
     readings: dict[str, list[LabReading]] = {}
-    for row, in_fluid in fluid_rows(rows):
+    labelled = fluid_rows(rows)
+    for place, (row, in_fluid) in enumerate(labelled):
         variable = match_name(row[0])
         name, cells = row[0], row[1:]
         if not variable and (split := split_name(row)):
             variable, name, cells = split
+        if normalize(row[0]) == RESULT_WORDS:
+            variable, name = title_above([row for row, _ in labelled[:place]])
         if variable and (variable in URINE_VARIABLES or not in_fluid):
             readings.setdefault(variable, []).extend(cell_readings(cells, "%" in name, variable))
     return readings
+
+
+def title_above(rows: list[list[str]]) -> tuple[str | None, str]:
+    """Rows above a "RESULTADO" row → the biomarker of its title ("(LC) GLUCOSA / SUERO") and that title.
+
+    Looks back up to RESULT_LOOKBACK rows, over one-cell rows (method, accreditation…), and stops at a row of
+    several cells: a value, or a note of the test before, means this one has no title of the model.
+
+    Args:
+        rows: Rows before the "RESULTADO" row.
+
+    Returns:
+        Biomarker and title; (None, "") if there is none.
+    """
+    for row in reversed(rows[-RESULT_LOOKBACK:]):
+        if len(row) > 1:
+            break
+        if variable := match_name(row[0]):
+            return variable, row[0]
+    return None, ""
 
 
 def split_name(row: list[str]) -> tuple[str, str, list[str]] | None:

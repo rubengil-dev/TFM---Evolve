@@ -69,12 +69,12 @@ export const QUESTIONS: Question[] = [
     id: 'physical_activity',
     kind: 'choice',
     title: '¿Haces ejercicio?',
-    hint: 'Cualquier tipo: fuerza, cardio, deportes de equipo, caminar a paso ligero…',
+    hint: 'Con una sesión a la semana ya cuenta. Cualquier tipo: fuerza, cardio, deportes de equipo, caminar a paso ligero…',
     modes: ['full'],
     options: [
-      { value: 'intense', label: 'Intenso, al menos una vez por semana', icon: 'intense' },
-      { value: 'moderate', label: 'Suave, al menos una vez por semana', icon: 'moderate' },
-      { value: 'sedentary', label: 'Menos de una vez por semana', icon: 'none' },
+      { value: 'intense', label: 'Ejercicio intenso', detail: 'Te deja sin aliento: correr, fútbol, pesas…', icon: 'intense' },
+      { value: 'moderate', label: 'Ejercicio suave', detail: 'Respiras algo más rápido: caminar a paso ligero, bici tranquila…', icon: 'moderate' },
+      { value: 'sedentary', label: 'Nada de ejercicio', detail: 'O menos de una vez a la semana', icon: 'none' },
     ],
   },
   {
