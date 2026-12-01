@@ -17,6 +17,8 @@ type BaseQuestion = {
   id: string
   title: string
   hint?: string
+  // Grey bubble at the bottom of the screen
+  note?: string
   modes: Mode[]
   onlyIfMissing?: boolean
 }

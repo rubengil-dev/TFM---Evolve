@@ -18,8 +18,8 @@ export default function YearsTable({ title, groups, years }: Props) {
     <section className="mt-10">
       <h2 className="font-display text-xl font-medium text-mist">{title}</h2>
       <div className="mt-3 grid grid-cols-2 gap-4 sm:gap-8">
-        <Column heading="Te quitan años" tone="good" groups={younger} value={value} />
-        <Column heading="Te suman años" tone="bad" groups={older} value={value} />
+        <Column heading="Te rejuvenecen (años)" tone="good" groups={younger} value={value} />
+        <Column heading="Te envejecen (años)" tone="bad" groups={older} value={value} />
       </div>
       {missing.length > 0 && (
         <p className="mt-3 text-xs text-moss/70">

@@ -49,7 +49,7 @@ export default function Landing({ onStart }: Props) {
           </button>
         </div>
         <p className="mt-4 text-xs text-moss">
-          Sube un PDF con tu analítica y calcula tu edad
+          Sube un PDF con tu analítica y calcula tu edad biológica
           <a
             href="#letra-pequena"
             onClick={showFinePrint}
@@ -57,6 +57,7 @@ export default function Landing({ onStart }: Props) {
             className="ml-0.5 align-super text-[10px] text-emerald hover:underline">
             1
           </a>
+          .
         </p>
 
         <input ref={inputRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={handleFile} />
@@ -71,44 +72,49 @@ export default function Landing({ onStart }: Props) {
 function FinePrint() {
   return (
     <footer id="letra-pequena" className="mx-auto max-w-2xl space-y-5 px-6 pt-10 pb-16 text-xs leading-relaxed text-moss/80">
-      <h2 className="text-xs font-medium tracking-widest text-moss uppercase">Lo que debes saber acerca de tus datos</h2>
-      <section>
-        <h3 className="mb-1 font-medium text-moss">¿Qué hago con tus datos?</h3>
+      <h2 className="text-xs font-medium tracking-widest text-moss uppercase">Así se manejan tus datos</h2>
+      <section className="space-y-3">
         <p>
-          Esto es un proyecto personal y académico. Tus datos solo se usan para calcular tu edad biológica: no se guardan ni se envían a
-          terceros. Si quieres comprobarlo tú mismo, el código está en{' '}
+          Esta es la típica letra pequeña sobre qué pasa con tus datos. Pero no es tan típica, porque la he escrito pensando en que puedas
+          entenderla.
+        </p>
+        <p className="font-medium text-moss">Eso sí, cuando envías el PDF, estás aceptando esta política, así que léela bien ;)</p>
+      </section>
+      <section className="space-y-3">
+        <h3 className="mb-1 font-medium text-moss">¿Qué ocurre con tus datos?</h3>
+        <p className="font-medium text-moss">En resumen... NADA.</p>
+        <p>
+          Esto es un proyecto personal y académico. Tus datos solo se usan para calcular tu edad biológica y, una vez hecho, se eliminan.
+          No los guardo, no los envío a terceros y no los uso para mejorar el modelo de IA que calcula la edad.
+        </p>
+        <p>Lo único que guardo son registros de errores para poder mejorar la web, y eso no son datos tuyos :)</p>
+        <p>
+          Si no me crees (estás en todo tu derecho), puedes comprobar el código con tus propios ojos (o con tu IA de confianza) aquí:{' '}
           <a href={REPOSITORY} target="_blank" rel="noreferrer" className="text-emerald underline">
             GitHub
           </a>
           .
         </p>
-        <p className="mt-3 font-medium text-moss">IMPORTANTE: al subir el PDF con tu analítica aceptas que lo use para esto.</p>
       </section>
-      <section>
-        <h3 className="mb-1 font-medium text-moss">¿Qué guarda el sitio donde está alojada la web?</h3>
+      <section className="space-y-3">
+        <h3 className="mb-1 font-medium text-moss">¿Qué guarda el hosting?</h3>
         <p>
-          Para publicar la web he tenido que alojarla en un servidor, y he elegido Vercel, con el servidor en París. Que yo sepa, Vercel
-          registra datos técnicos de cada visita, como tu dirección IP y la ciudad y el país que se deducen de ella, y los guarda el tiempo
-          mínimo necesario, sin concretar cuánto. Puedes comprobarlo en su{' '}
+          Para que puedas estar leyendo esto, la web tiene que estar en algún sitio (hosting). Yo he elegido{' '}
+          <a href={HOST} target="_blank" rel="noreferrer" className="text-emerald underline">
+            Vercel
+          </a>{' '}
+          (que me sale gratis).
+        </p>
+        <p>
+          Como la mayoría de hostings, guarda datos por su cuenta y no puedo evitarlo. Hasta donde llega mi conocimiento, solo se queda con
+          datos técnicos, como tu IP (igual que cualquier otra web). Tus datos de salud no debería guardarlos en ningún caso.
+        </p>
+        <p>
+          Aun así, si tienes dudas, aquí te dejo su{' '}
           <a href={HOST_PRIVACY} target="_blank" rel="noreferrer" className="text-emerald underline">
             política de privacidad
-          </a>
-          .
-        </p>
-      </section>
-      <section>
-        <h3 className="mb-1 font-medium text-moss">¿Cómo calculo la edad biológica?</h3>
-        <p>
-          Con datos de encuestas públicas de salud de EE. UU. (NHANES, 1999-2018) he entrenado un modelo de IA que predice el riesgo de
-          morir en los próximos 10 años. Ese riesgo se traduce a edad biológica comparándolo con el de una persona típica de tu mismo sexo
-          en cada edad.
-        </p>
-      </section>
-      <section>
-        <h3 className="mb-1 font-medium text-moss">¿Por qué no es un diagnóstico médico?</h3>
-        <p>
-          En el proceso no han intervenido médicos ni lo ha revisado ninguna autoridad sanitaria. Esta predicción no sustituye el consejo
-          médico.
+          </a>{' '}
+          para que puedas asegurarte.
         </p>
       </section>
     </footer>
@@ -116,6 +122,7 @@ function FinePrint() {
 }
 
 const REPOSITORY = 'https://github.com/rubengil-dev/TFM---Evolve'
+const HOST = 'https://vercel.com'
 const HOST_PRIVACY = 'https://vercel.com/legal/privacy-policy'
 
 /** Scrolls to the fine print without leaving #letra-pequena in the address, so a reload opens at the top. */
