@@ -19,18 +19,21 @@ TFM/
 ├── .claude/                          # Archivos de Claude
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                    # CI: ruff y tests
-├── data/                             # Datos (fuera de git)
+│       ├── ci.yml                    # CI: calidad, tests y seguridad
+│       └── health.yml                # Salud de la web, a diario
+├── data/                             # Datos (fuera de git, salvo el manifest)
 │   ├── 01_bronze/                    # NHANES crudo
 │   │   ├── 1999_2000/ … 2017_2018/   # Ficheros de la CDC, por ciclo
-│   │   └── manifest.csv              # Registro de descarga
+│   │   └── manifest.csv              # Registro y hashes (en git)
 │   ├── 02_silver/
 │   │   ├── silver_raw.parquet        # Ciclos unidos
 │   │   └── silver_clean.parquet      # Población limpia
 │   └── 03_gold/
 │       └── gold.parquet              # Tabla del modelo
 ├── docs/
-│   ├── import_graph.md               # Grafo de imports
+│   ├── MODEL_CARD.md                 # Ficha del modelo
+│   ├── example_person.json           # Ejemplo de predicción
+│   ├── imports_graph.md              # Grafo de imports
 │   └── entregas/                     # Entregas del máster
 │       ├── 01_ideas_producto.md      # Entrega 01
 │       ├── 02_datos_y_preparacion.md # Entrega 02
@@ -114,7 +117,7 @@ TFM/
 ├── src/
 │   └── bioage/                       # Paquete del proyecto
 │       ├── __init__.py
-│       ├── main.py                   # Punto de entrada
+│       ├── main.py                   # Comandos
 │       ├── app/
 │       │   ├── __init__.py
 │       │   ├── api.py                # Servidor web
@@ -183,8 +186,10 @@ TFM/
 ├── .gitattributes                    # Saltos de línea
 ├── .gitignore                        # Archivos fuera de git
 ├── .pre-commit-config.yaml           # Hooks de pre-commit
+├── .secrets.baseline                 # Falsos secretos revisados
 ├── .vercelignore                     # Fuera de Vercel
 ├── app.py                            # Entrada de Vercel
+├── CONTRIBUTING.md                   # Sin contribuciones
 ├── Dockerfile                        # Imagen Docker (plan B)
 ├── LICENSE                           # Licencia AGPL-3.0
 ├── pyproject.toml                    # Proyecto, dependencias y herramientas

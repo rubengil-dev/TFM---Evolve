@@ -31,4 +31,9 @@ RUN uv sync --frozen --no-dev --group web
 COPY --chown=user --from=front /front/dist frontend/dist
 
 EXPOSE 7860
+
+# Health: Docker asks /api/health every 30 s and marks the container unhealthy if it stops answering
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:7860/api/health', timeout=4)"]
+
 CMD ["uvicorn", "bioage.app.api:app", "--host", "0.0.0.0", "--port", "7860"]

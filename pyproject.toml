@@ -1,6 +1,6 @@
 [project]
 name = "bioage"
-version = "0.1.0"
+version = "1.0.1"
 description = "Biological age calculator from a routine blood test (+ optional questionnaire)"
 readme = "README.md"
 license = "AGPL-3.0-only"
@@ -17,11 +17,16 @@ dependencies = [
     "scipy==1.17.1",
 ]
 
+# Commands: the whole pipeline (data and models), and the result of the people in a JSON file
+[project.scripts]
+bioage-train = "bioage.main:train"
+bioage-predict = "bioage.main:predict"
+
 [dependency-groups]
 # Web: server of the app; apart from the dependencies because a model does not depend on it
 web = [
     "fastapi==0.165.0",
-    "pymupdf==1.26.6",
+    "pymupdf==1.26.7",
     "uvicorn==0.54.0",
 ]
 # Tests: what CI installs on top of the app dependencies (httpx: requests to the server in tests)
@@ -39,9 +44,12 @@ dev = [
     "optuna==5.0.0",
     "pre-commit==4.7.0",
     "pyarrow==26.0.0",
+    "pytest-cov==7.1.0",
     "requests==2.34.2",
     "xgboost==3.2.0",
 ]
+# Security: what the CI security job installs, without the project (known vulnerabilities and secrets)
+security = ["detect-secrets==1.5.0", "pip-audit==2.10.1"]
 
 # uv: the web group too by default, so that Vercel installs the server
 [tool.uv]
@@ -59,6 +67,13 @@ build-backend = "uv_build"
 testpaths = ["tests"]
 pythonpath = ["tests"]  # made_up.py: test data shared by several folders
 addopts = "--import-mode=importlib"  # same file name in two test folders
+
+# Coverage: measured by the CI training job, the only one that runs every test
+[tool.coverage.run]
+source = ["bioage"]
+
+[tool.coverage.report]
+fail_under = 80
 
 [tool.ruff]
 line-length = 120

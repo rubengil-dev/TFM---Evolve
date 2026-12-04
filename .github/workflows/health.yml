@@ -1,0 +1,19 @@
+# Checks that the deployed app answers: every day, and by hand from the Actions tab (after a deploy)
+#   - /api/health answers {"status": "ok"}: the server is up and its models loaded
+#   - the root answers with the web interface
+# A red run means the public site is down. Retries give a sleeping function time to wake up.
+name: health
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+jobs:
+  deployed-app:
+    runs-on: ubuntu-latest
+    env:
+      SITE: https://bioage-es.vercel.app
+    steps:
+      - run: curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 30 "$SITE/api/health" | grep -q '"status":"ok"'
+      - run: curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 30 "$SITE/" | grep -q '<div id="root">'

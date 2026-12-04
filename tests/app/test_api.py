@@ -9,11 +9,14 @@
 - Too young or too old, impossible values or BMI → its code; data from the browser that cannot be right → refused
 - Nothing of the user in the errors, not even when the code fails
 - Contract: habits and their categories are the ones of the model
+- Latency: /api/calculate answers within MAX_SECONDS (median of a few calls, so that one slow call does not fail)
 - Web interface: at the root, checked again on every visit, without hiding the API; not built → not served
 """
 
 # Imports
 import json
+import statistics
+import time
 from collections.abc import Iterator
 from pathlib import Path
 from typing import get_args
@@ -38,6 +41,7 @@ PDF = blood_test_pdf()
 ODD = {"variable": "potassium", "text": "4,5", "unit": "mmol/L"}
 HABITS = {"smoking": "former", "physical_activity": "moderate", "sedentary_hours": 7, "sleep_hours": 7}
 PERSON = {"lab_values": LAB_VALUES, "age": 45, "sex": "male", "weight": 80, "height": 175}
+MAX_SECONDS = 2  # about 0.3 s on a laptop; Vercel answers the user within the loading screen
 
 
 @pytest.fixture(scope="module")
@@ -220,6 +224,15 @@ def test_numbers_that_are_not_finite_are_refused(client: TestClient, number: flo
 def test_contract_covers_every_model_variable() -> None:
     assert set(Habits.model_fields) == set(QUESTIONNAIRE)
     assert {"age", "sex", "bmi", *get_args(LabVariable), *Habits.model_fields} == set(LEVEL_COLUMNS["full"])
+
+
+def test_calculate_answers_fast(client: TestClient) -> None:
+    seconds = []
+    for _ in range(5):
+        started = time.perf_counter()
+        assert client.post("/api/calculate", json={**PERSON, "habits": HABITS}).status_code == 200
+        seconds.append(time.perf_counter() - started)
+    assert statistics.median(seconds) < MAX_SECONDS
 
 
 @pytest.fixture
