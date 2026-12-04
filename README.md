@@ -1,45 +1,25 @@
 # Biological age calculator
 
-A free website, at https://bioage-es.vercel.app, that estimates biological age from a real blood test: the user uploads the PDF, gives weight and height and, optionally, answers a short lifestyle questionnaire. The result is an age with its margin and how many years each group of values adds or takes away.
+This project is a biological age calculator based on a real blood test.
 
-It is not medical advice or a diagnosis.
+You can calculate your age for free at [BioAge](https://bioage-es.vercel.app) by uploading a PDF with your blood test.
 
-## Who it is for and why
-- For people in Spain without medical training, using it from home.
-- No typing values by hand: the app reads them from the PDF.
-- An understandable result: an age and an explanation, not a table of values.
-
-## How it works
-- **Data:** NHANES 1999-2018 (United States) with its linked mortality up to 2019. Adults aged 18 to 79.
-- **Model:** there is no "true biological age" label, so a survival model (Cox) estimates the risk of dying within 10 years, and that risk is translated into the age at which a typical person of the same sex has the same risk, in the style of PhenoAge (Levine et al., 2018).
-- **Four levels**, depending on what the user brings: basic blood test, extended blood test, basic plus questionnaire, or everything.
-- **Privacy:** this is health data; the app processes everything in memory and stores nothing.
-
-## Status
-- Done: data, preparation, model and the app (reading the PDF, questionnaire, result, errors and the backend that calculates).
-- In progress: testing the PDF reader with more labs, and the deployment.
-
-## How to install and run
-It needs [uv](https://docs.astral.sh/uv/), which installs Python 3.12 and every dependency. From the repository root:
+Or, once installed (see below), from a JSON file with your values, like [docs/example_person.json](docs/example_person.json), using:
 
 ```bash
-uv sync
-uv run python -m bioage.main
-uv run pytest
-uv run uvicorn bioage.app.api:app
+uv run bioage-predict docs/example_person.json
 ```
 
-- `uv sync` creates `.venv` with the exact versions of `uv.lock`.
-- `bioage.main` downloads NHANES (about 400 MB, resumable), builds the data layers and trains the models in `models/`.
-- `uvicorn` starts the app at http://localhost:8000: the backend and, once built (`npm install` and `npm run build` in `frontend/`, see its README), the web interface.
-- Tests that need `data/` are skipped if it does not exist; the rest run with what is in git.
-- The project dependencies are only what the app needs to load a model and predict; the web server is in the `web` group and the analysis and training libraries are in the `dev` group.
+**It is not medical advice or a diagnosis.**
 
-The app is deployed on Vercel: `app.py` at the root is its entry point, `vercel.json` builds the web interface and `.vercelignore` lists the only files uploaded, so no data or real blood test leaves the computer. A new version goes live with `npx vercel --prod` from the root.
+## Quick context
+- **Data:** NHANES 1999-2018 (United States) with its linked mortality up to 2019. Limited to adults aged 18 to 79.
 
-The `Dockerfile` builds an image of the whole app on port 7860, the plan B for a host that runs containers. To try it locally: `docker build -t bioage .` and `docker run -p 7860:7860 bioage`, then open http://localhost:7860.
+- **Model:** following the [PhenoAge](https://doi.org/10.18632/aging.101414) approach, I trained a survival model (Cox) and turned its risk into biological age. More in the [model card](docs/MODEL_CARD.md).
 
-To check the code before committing, install the hooks once with `uv run pre-commit install`.
+  - **Four model levels**: designed to adapt to what the user brings: basic or extended blood test, each with an optional questionnaire.
+
+- **Privacy:** as stated in the legal disclaimers, the app processes everything in memory and stores nothing.
 
 ## Structure
 ```
@@ -48,11 +28,142 @@ TFM/
 ├── frontend/       # The web interface (React); how to run it is in its README
 ├── models/         # One trained model per level, with its data fingerprint, code commit and versions
 ├── notebooks/      # Exploration, model comparison per level, biological age, PhenoAge and final evaluation
-├── tests/          # Tests with pytest, mirroring src/; those of the app also run in GitHub Actions
-├── docs/           # Deliverables of the master's programme
-├── data/           # Bronze → Silver → Gold layers; not in git, rebuilt by the pipeline
+├── tests/          # Tests with pytest, mirroring src/
+├── docs/           # Model card, example input, import graph and deliverables of the master's programme
+├── data/           # Bronze → Silver → Gold layers; only the Bronze manifest is in git
 └── private/        # Real blood tests in PDF to try the app; not in git
 ```
+
+## API Endpoints
+
+- **`POST /api/read?mode=quick|full`:** extracts from the PDF the lab values, age and sex if found, and the impossible values to check.
+- **`POST /api/correct`:** the impossible values as the user rewrote them → the ones now valid, in model units, and those still impossible.
+- **`POST /api/calculate`:** from lab values, age, sex, weight, height and, optionally, habits, calculates biological age, its margin ± and the years each group adds or takes away. The level of the model is chosen from the data sent.
+- **`GET /api/health`:** `{"status": "ok"}` if the server is up; it is checked every day by `.github/workflows/health.yml`.
+
+Errors answer with status 422: `{"error": code}` when the app cannot calculate (for example `too_young` or `too_few`), or `{"invalid": [fields]}` when the data do not match the schema, without repeating the values sent.
+
+## Install and run it
+1. Install [uv](https://docs.astral.sh/uv/), which also installs Python 3.12.
+
+```bash
+pip install uv
+```
+
+2. Download the repository.
+
+```bash
+git clone https://github.com/rubengil-dev/TFM---Evolve.git
+cd TFM---Evolve
+```
+
+3. Create the environment with the exact versions of `uv.lock`.
+
+```bash
+uv sync
+```
+
+4. Calculate your age from a JSON file with your values.
+
+```bash
+uv run bioage-predict docs/example_person.json
+```
+
+Steps 5 to 7 are only needed to upload your PDF on the web interface.
+
+5. Build the web interface. It needs [Node.js](https://nodejs.org/) 20 or newer, installed from its website.
+
+```bash
+cd frontend
+npm install
+npm run build
+cd ..
+```
+
+6. Start the app.
+
+```bash
+uv run uvicorn bioage.app.api:app
+```
+
+7. Open http://localhost:8000 in your browser.
+
+### Useful commands
+- Run the tests, with their coverage:
+
+```bash
+uv run pytest --cov
+```
+
+- Check and format the code:
+
+```bash
+uv run ruff check
+uv run ruff format
+```
+
+- Install the hooks that check the code before every commit (once):
+
+```bash
+uv run pre-commit install
+```
+
+- Download NHANES (about 400 MB, resumable), build the data layers and retrain the four models:
+
+```bash
+uv run bioage-train
+```
+
+- Work on the web interface with live reload, at http://localhost:5173 (the app from step 6 must be running):
+
+```bash
+cd frontend
+npm run dev
+```
+
+## Deployment
+The public web runs on [Vercel](https://vercel.com), with the server in Paris.
+
+  - `app.py` is its entry point
+  - [vercel.json](vercel.json) builds the web interface
+  - [.vercelignore](.vercelignore) lists the only files uploaded, so no data or real blood test leaves the computer.
+
+1. Log in to Vercel on their web (once).
+
+2. Publish a new version from the root.
+
+```bash
+npx vercel --prod
+```
+
+3. Check that the web answers. GitHub does it every day with [health.yml](.github/workflows/health.yml); to do it by hand:
+
+```bash
+curl https://bioage-es.vercel.app/api/health
+```
+
+### Docker
+The [Dockerfile](Dockerfile) builds an image of the whole app, the plan B for a host that runs containers. It needs [Docker](https://www.docker.com/) running.
+
+1. Build the image.
+
+```bash
+docker build -t bioage .
+```
+
+2. Start it.
+
+```bash
+docker run -p 7860:7860 bioage
+```
+
+3. Open http://localhost:7860 in your browser. Docker checks `/api/health` every 30 seconds and marks the container as `healthy`.
+
+## Artifacts
+What the project leaves behind besides the code: the trained models and the logs of the app.
+
+- **Models:** `models/<level>.joblib`, each with the data fingerprint, code commit and library versions it was trained with; details in the [model card](docs/MODEL_CARD.md).
+- **Logs:** one line of JSON per request, with time, severity, endpoint, status, mode, model level, error code, how many values were missing and duration; never values, age, sex or anything else of the user ([logs.py](src/bioage/app/logs.py)).
 
 ## Main limitations
 - Reference population from the United States: it is assumed to be equivalent to the Spanish one.
