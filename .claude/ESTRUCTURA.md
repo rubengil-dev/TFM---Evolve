@@ -117,7 +117,7 @@ TFM/
 ├── src/
 │   └── bioage/                       # Paquete del proyecto
 │       ├── __init__.py
-│       ├── main.py                   # Comandos
+│       ├── main.py                   # Punto de entrada
 │       ├── app/
 │       │   ├── __init__.py
 │       │   ├── api.py                # Servidor web
@@ -135,6 +135,7 @@ TFM/
 │       │   │   ├── estimate_missing.py # Valores desde su pareja
 │       │   │   └── read_patient.py   # Edad, sexo y fecha
 │       │   ├── predict.py            # Predicción
+│       │   ├── cmd_predict.py        # Comando bioage-predict
 │       │   ├── schemas.py            # Contrato de la API
 │       │   ├── utils.py              # Apoyo a la app
 │       │   └── validation.py         # Comprobaciones

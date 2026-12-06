@@ -7,4 +7,4 @@ One file per pipeline step, in order:
 - `s4_build_gold.py`           : Prepares data for modeling.
 - `s5_build_model.py`          : Builds the models.
 
-Each one has a `run()` that `train()` in `main.py` calls.
+Each one has a `run()` that `main.py` calls.

@@ -19,8 +19,8 @@ dependencies = [
 
 # Commands: the whole pipeline (data and models), and the result of the people in a JSON file
 [project.scripts]
-bioage-train = "bioage.main:train"
-bioage-predict = "bioage.main:predict"
+bioage-train = "bioage.main:main"
+bioage-predict = "bioage.app.cmd_predict:predict"
 
 [dependency-groups]
 # Web: server of the app; apart from the dependencies because a model does not depend on it

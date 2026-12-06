@@ -1,7 +1,7 @@
 """Tests: Import graph of src/bioage and the rules it must keep.
 
 - docs/imports_graph.md matches the imports in the code (after a change: write_graph() and review the diff)
-- Nothing outside app/ imports from it, but main (the commands, above everything): the app pulls from the rest
+- Nothing outside app/ imports from it: the app pulls from the rest, not the other way round
 - config/ imports nothing from the rest of the project
 """
 
@@ -71,7 +71,7 @@ def test_graph_up_to_date() -> None:
 
 def test_nothing_imports_the_app() -> None:
     importers = {m for m, targets in project_imports().items() if any(t.startswith("app.") for t in targets)}
-    assert {m for m in importers if not m.startswith("app.")} == {"main"}
+    assert {m for m in importers if not m.startswith("app.")} == set()
 
 
 def test_config_imports_nothing_of_the_project() -> None:

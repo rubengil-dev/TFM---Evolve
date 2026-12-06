@@ -2,7 +2,7 @@
 
 The project package: from the NHANES download to the biological age of a person.
 
-- `main.py`: the commands, one function each: `train` runs every pipeline step in order (`uv run bioage-train`) and `predict` gives the result of the people in a JSON file (`uv run bioage-predict`).
+- `main.py`: entry point of the pipeline, runs every step in order (`uv run bioage-train`); the prediction command is `app/cmd_predict.py` (`uv run bioage-predict`), apart because the app does not install the pipeline libraries.
 - `config/`: paths, external sources and study tables. No logic.
 - `pipeline/`: one file per step, numbered, each with its `run()`.
 - `modeling/`: the steps of the model.

@@ -8,6 +8,7 @@ flowchart LR
   subgraph app
     app_api[api]
     app_calculate[calculate]
+    app_cmd_predict[cmd_predict]
     app_correct[correct]
     app_logs[logs]
     app_pdf_reader_convert_units[pdf_reader/convert_units]
@@ -61,6 +62,9 @@ flowchart LR
   app_calculate --> app_schemas
   app_calculate --> app_utils
   app_calculate --> app_validation
+  app_cmd_predict --> app_calculate
+  app_cmd_predict --> app_predict
+  app_cmd_predict --> app_schemas
   app_correct --> app_pdf_reader_convert_units
   app_correct --> app_schemas
   app_correct --> app_validation
@@ -87,9 +91,6 @@ flowchart LR
   app_utils --> app_schemas
   app_validation --> app_schemas
   app_validation --> app_utils
-  main --> app_calculate
-  main --> app_predict
-  main --> app_schemas
   main --> pipeline_s1_download_bronze
   main --> pipeline_s2_build_raw_silver
   main --> pipeline_s3_build_clean_silver

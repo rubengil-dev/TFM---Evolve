@@ -4,7 +4,6 @@ Tests with pytest, one `test_<file>.py` per source file, in the same folders as 
 - `conftest.py`             : Builds a small made-up Gold shared by several tests.
 - `made_up.py`              : Made-up blood test: its values, and the same values as a PDF.
 - `test_imports_graph.py`   : Import graph in `docs/` up to date, and import rules between folders.
-- `test_main.py`            : The commands: `predict` gives the same as the API, and its errors.
 - `test_frontend_config.py` : What the front repeats from the backend.
 - `app/`                    : What the app runs, with the saved models, and its web server.
 - `config/`                 : Configuration consistency, without data: one file for the whole folder.

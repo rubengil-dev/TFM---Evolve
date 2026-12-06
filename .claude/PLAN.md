@@ -44,7 +44,7 @@ Lo que no encaje en esta descripción no va aquí. Las decisiones pendientes no 
 - [*] **Fase 7, MLOps:** lo que pide la rúbrica de madurez (`RUBRICA.md`); los tests, la CI y la trazabilidad ya están hechos en la fase 3.
   - [x] Repasar el proyecto ítem a ítem con `RUBRICA.md` y pasar a casillas lo que falte.
   - [x] Rúbrica, lo barato: comandos `bioage-train` y `bioage-predict`; README con inferencia, endpoints, artefactos, arquitectura, despliegue y ramas; model card; CONTRIBUTING; manifest en git con su test; logs con `severity` y `message`; test de latencia; CI con cobertura, pip-audit, detect-secrets y smoke del entrenamiento; `HEALTHCHECK` y salud diaria de la web.
-  - [ ] Probar la imagen de Docker con todos los cambios.
+  - [x] Probar la imagen de Docker con todos los cambios.
   - [/] Publicar el paquete en PyPI y la imagen en Docker Hub.
   - [ ] MLflow: seguimiento de experimentos, registro con baseline y firma, alias challenger y champion, y promoción que los compare.
   - [x] En los textos de los notebooks, "Base" pasa a "Routine" y las cifras escritas, al día con sus salidas.

@@ -1,4 +1,4 @@
-"""Tests: Commands - predict: result of the people in a JSON file, without the web.
+"""Tests: App - bioage-predict command: result of the people in a JSON file, without the web.
 
 - The example of docs/ gives the same result as the API
 - A list gives one answer per person; a person the app cannot calculate → its code; wrong data → the fields
@@ -12,8 +12,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from bioage.app.api import app
+from bioage.app.cmd_predict import predict
 from bioage.config.paths import ROOT
-from bioage.main import predict
 
 EXAMPLE = ROOT / "docs" / "example_person.json"
 

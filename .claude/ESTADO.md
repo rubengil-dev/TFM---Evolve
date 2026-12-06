@@ -19,9 +19,8 @@ Lo que no encaje en esta descripción no va aquí.
 Sesiones desde la última: 2
 
 ## Bloqueos
-- **Cómo publicar en PyPI.** Frena la publicación en PyPI y Docker Hub (fase 7). `bioage` ya está cogido en PyPI (`bioage-es` está libre), y el paquete no lleva los modelos, así que `bioage-predict` no funcionaría instalado desde PyPI. La versión ya es 1.0.1. Lo desbloquea: decidir nombre y si los modelos van dentro del paquete.
+- **Cómo publicar en PyPI.** Frena la publicación en PyPI (fase 7); Docker Hub no depende de esto. `bioage` ya está cogido en PyPI (`bioage-es` está libre), y el paquete no lleva los modelos, así que `bioage-predict` no funcionaría instalado desde PyPI. La versión ya es 1.0.1. Lo desbloquea: decidir nombre y si los modelos van dentro del paquete.
 
 ## Me toca a mí
-- Encender Docker Desktop para probar la imagen.
 - Crear las cuentas de PyPI y Docker Hub e iniciar sesión cuando toque publicar.
 - Conseguir analíticas de ejemplo de distintos laboratorios españoles para probar el parser (tengo PDFs propios).

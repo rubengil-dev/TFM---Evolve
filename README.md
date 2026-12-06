@@ -145,16 +145,16 @@ curl https://bioage-es.vercel.app/api/health
 ### Docker
 The [Dockerfile](Dockerfile) builds an image of the whole app, the plan B for a host that runs containers. It needs [Docker](https://www.docker.com/) running.
 
-1. Build the image.
+1. Download the image from [Docker Hub](https://hub.docker.com/r/rgg06/bioage), or build it yourself with `docker build -t rgg06/bioage .`
 
 ```bash
-docker build -t bioage .
+docker pull rgg06/bioage
 ```
 
 2. Start it.
 
 ```bash
-docker run -p 7860:7860 bioage
+docker run -p 7860:7860 rgg06/bioage
 ```
 
 3. Open http://localhost:7860 in your browser. Docker checks `/api/health` every 30 seconds and marks the container as `healthy`.
