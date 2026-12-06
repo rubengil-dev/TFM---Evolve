@@ -26,6 +26,7 @@ TRAINING_TESTS = [
     "modeling/test_s6_group_years.py",
     "modeling/test_s7_margin.py",
     "modeling/test_s8_tracking.py",
+    "pipeline/test_cmd_promote.py",
     "pipeline/test_s1_download_bronze.py",
     "pipeline/test_s5_build_model.py",
     "utils/test_data_download.py",

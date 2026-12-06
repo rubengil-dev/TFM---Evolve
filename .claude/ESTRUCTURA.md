@@ -151,7 +151,7 @@ TFM/
 │       │   ├── renames.py            # Renombres
 │       │   ├── sources.py            # Fuentes externas
 │       │   ├── study.py              # Parámetros del estudio
-│       │   ├── tracking.py           # Experimento de MLflow
+│       │   ├── tracking.py           # MLflow y promoción
 │       │   └── validation_rules.py   # Umbrales de validación
 │       ├── models/                   # Modelos entrenados (viajan con el paquete)
 │       │   ├── routine.joblib        # Nivel 1
@@ -167,14 +167,15 @@ TFM/
 │       │   ├── s5_evaluation.py      # Evaluación
 │       │   ├── s6_group_years.py     # Años por grupo
 │       │   ├── s7_margin.py          # Margen ±
-│       │   └── s8_tracking.py        # Seguimiento en MLflow
+│       │   └── s8_tracking.py        # Seguimiento y registro en MLflow
 │       ├── pipeline/
 │       │   ├── __init__.py
 │       │   ├── s1_download_bronze.py # Descarga
 │       │   ├── s2_build_raw_silver.py # Silver raw
 │       │   ├── s3_build_clean_silver.py # Silver clean
 │       │   ├── s4_build_gold.py      # Gold
-│       │   └── s5_build_model.py     # Modelo final
+│       │   ├── s5_build_model.py     # Modelo final
+│       │   └── cmd_promote.py        # Comando bioage-promote
 │       └── utils/
 │           ├── __init__.py
 │           ├── data_download.py      # Descarga

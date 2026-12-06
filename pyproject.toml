@@ -23,6 +23,7 @@ dependencies = [
 [project.scripts]
 bioage-train = "bioage.main:main"
 bioage-predict = "bioage.app.cmd_predict:predict"
+bioage-promote = "bioage.pipeline.cmd_promote:promote"
 
 [dependency-groups]
 # Web: server of the app; apart from the dependencies because a model does not depend on it

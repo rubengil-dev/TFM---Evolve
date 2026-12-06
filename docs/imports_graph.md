@@ -35,6 +35,7 @@ flowchart LR
     modeling_s8_tracking[s8_tracking]
   end
   subgraph pipeline
+    pipeline_cmd_promote[cmd_promote]
     pipeline_s1_download_bronze[s1_download_bronze]
     pipeline_s2_build_raw_silver[s2_build_raw_silver]
     pipeline_s3_build_clean_silver[s3_build_clean_silver]
@@ -108,7 +109,9 @@ flowchart LR
   modeling_s7_margin --> modeling_s4_biological_age
   modeling_s7_margin --> modeling_s5_evaluation
   modeling_s7_margin --> utils_features
+  modeling_s8_tracking --> modeling_s4_biological_age
   modeling_s8_tracking --> modeling_s5_evaluation
+  pipeline_cmd_promote --> modeling_s8_tracking
   pipeline_s1_download_bronze --> utils_data_download
   pipeline_s1_download_bronze --> utils_nhanes
   pipeline_s2_build_raw_silver --> utils_nhanes

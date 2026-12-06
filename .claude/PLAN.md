@@ -49,7 +49,7 @@ Lo que no encaje en esta descripción no va aquí. Las decisiones pendientes no 
   - [x] Publicar el paquete en PyPI (`bioage-es`), solo, al pasar la CI en `main`.
   - [*] MLflow, con la base de datos en git:
     - [x] Base de datos y seguimiento: un run por nivel con métricas de validación cruzada en train y sus informes.
-    - [ ] Registro y promoción: baseline, firma, alias challenger y champion, y `bioage-promote` (con `--force` para correcciones).
+    - [x] Registro y promoción: baseline, firma, alias challenger y champion, y `bioage-promote` (con `--force` para correcciones).
     - [ ] Reentreno, primera promoción y documentación.
   - [ ] Monitorización y drift, sin almacenar datos de salud: una métrica de los logs, alerta con test, drift contra baseline y estrategia de reentrenamiento; antes, comprobar cuánto guarda los logs el plan gratis de Vercel.
   - [x] En los textos de los notebooks, "Base" pasa a "Routine" y las cifras escritas, al día con sus salidas.

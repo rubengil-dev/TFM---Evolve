@@ -10,8 +10,9 @@
 # Imports
 from typing import Literal
 
-# Level 0: baseline
+# Level 0: baseline, first registered version of every level (age alone = the chronological age)
 BASELINE = ["age", "sex"]
+BASELINE_MODEL = "cox"
 
 # Level 1: routine Spanish blood test (+ age, sex & BMI)
 ROUTINE = [
