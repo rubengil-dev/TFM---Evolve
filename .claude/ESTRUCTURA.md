@@ -19,18 +19,22 @@ TFM/
 ├── .claude/                          # Archivos de Claude
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                    # CI: ruff y tests
-├── data/                             # Datos (fuera de git)
+│       ├── ci.yml                    # CI: calidad, tests y seguridad
+│       ├── health.yml                # Salud de la web, a diario
+│       └── release.yml               # Publicación en PyPI y Docker Hub
+├── data/                             # Datos (fuera de git, salvo el manifest)
 │   ├── 01_bronze/                    # NHANES crudo
 │   │   ├── 1999_2000/ … 2017_2018/   # Ficheros de la CDC, por ciclo
-│   │   └── manifest.csv              # Registro de descarga
+│   │   └── manifest.csv              # Registro y hashes (en git)
 │   ├── 02_silver/
 │   │   ├── silver_raw.parquet        # Ciclos unidos
 │   │   └── silver_clean.parquet      # Población limpia
 │   └── 03_gold/
 │       └── gold.parquet              # Tabla del modelo
 ├── docs/
-│   ├── import_graph.md               # Grafo de imports
+│   ├── MODEL_CARD.md                 # Ficha del modelo
+│   ├── example_person.json           # Ejemplo de predicción
+│   ├── imports_graph.md              # Grafo de imports
 │   └── entregas/                     # Entregas del máster
 │       ├── 01_ideas_producto.md      # Entrega 01
 │       ├── 02_datos_y_preparacion.md # Entrega 02
@@ -90,11 +94,6 @@ TFM/
 │   ├── tsconfig.json                 # TypeScript raíz
 │   ├── tsconfig.node.json            # TypeScript de Vite
 │   └── vite.config.ts                # Vite
-├── models/                           # Modelos entrenados
-│   ├── routine.joblib                # Nivel 1
-│   ├── extras.joblib                 # Nivel 2
-│   ├── questionnaire.joblib          # Nivel 3
-│   └── full.joblib                   # Nivel 4
 ├── notebooks/
 │   ├── 01_exploration_raw.ipynb      # Exploración (entregable)
 │   ├── 02_gold_sample.ipynb          # Muestra Entrega 02 (entregable)
@@ -132,6 +131,7 @@ TFM/
 │       │   │   ├── estimate_missing.py # Valores desde su pareja
 │       │   │   └── read_patient.py   # Edad, sexo y fecha
 │       │   ├── predict.py            # Predicción
+│       │   ├── cmd_predict.py        # Comando bioage-predict
 │       │   ├── schemas.py            # Contrato de la API
 │       │   ├── utils.py              # Apoyo a la app
 │       │   └── validation.py         # Comprobaciones
@@ -152,6 +152,11 @@ TFM/
 │       │   ├── sources.py            # Fuentes externas
 │       │   ├── study.py              # Parámetros del estudio
 │       │   └── validation_rules.py   # Umbrales de validación
+│       ├── models/                   # Modelos entrenados (viajan con el paquete)
+│       │   ├── routine.joblib        # Nivel 1
+│       │   ├── extras.joblib         # Nivel 2
+│       │   ├── questionnaire.joblib  # Nivel 3
+│       │   └── full.joblib           # Nivel 4
 │       ├── modeling/
 │       │   ├── __init__.py
 │       │   ├── s1_split.py           # Split
@@ -183,8 +188,10 @@ TFM/
 ├── .gitattributes                    # Saltos de línea
 ├── .gitignore                        # Archivos fuera de git
 ├── .pre-commit-config.yaml           # Hooks de pre-commit
+├── .secrets.baseline                 # Falsos secretos revisados
 ├── .vercelignore                     # Fuera de Vercel
 ├── app.py                            # Entrada de Vercel
+├── CONTRIBUTING.md                   # Sin contribuciones
 ├── Dockerfile                        # Imagen Docker (plan B)
 ├── LICENSE                           # Licencia AGPL-3.0
 ├── pyproject.toml                    # Proyecto, dependencias y herramientas

@@ -1,0 +1,29 @@
+{
+  "lab_values": {
+    "hemoglobin": 15.0,
+    "erythrocytes": 5.0,
+    "mchc": 34.0,
+    "neutrophils": 4.0,
+    "lymphocytes": 2.0,
+    "monocytes": 0.5,
+    "glucose": 98,
+    "creatinine": 1.0,
+    "urea": 35,
+    "uric_acid": 6.0,
+    "hdl": 48,
+    "ast": 24,
+    "alt": 28,
+    "sodium": 140,
+    "potassium": 4.3
+  },
+  "age": 45,
+  "sex": "male",
+  "weight": 80,
+  "height": 175,
+  "habits": {
+    "smoking": "former",
+    "physical_activity": "moderate",
+    "sedentary_hours": 7,
+    "sleep_hours": 7
+  }
+}

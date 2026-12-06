@@ -10,6 +10,7 @@
 NOTE: Only what helps to see why the app fails: endpoint, mode, level, model, result, error code, where it
 crashed, how many Routine values are missing, how many Extras there are and time. Never values, age, sex,
 weight, height, biological age, margin, variable names, IP or the message of an error (it can carry values).
+Severity by the answer: ERROR if the code failed (5xx), WARNING if the request was refused (4xx), INFO otherwise.
 """
 
 # Imports
@@ -63,7 +64,8 @@ def write_line(request: Request, status_code: int, started: float) -> None:
         **getattr(request.state, "log", {}),
         "ms": round((time.perf_counter() - started) * 1000),
     }
-    logger.info("request", extra={"fields": fields})
+    severity = logging.ERROR if status_code >= 500 else logging.WARNING if status_code >= 400 else logging.INFO
+    logger.log(severity, "request", extra={"fields": fields})
 
 
 def crash_place(error: BaseException) -> str:
@@ -81,7 +83,7 @@ def crash_place(error: BaseException) -> str:
 
 
 class JsonFormatter(logging.Formatter):
-    """A log record → one line of JSON, with its time and its fields."""
+    """A log record → one line of JSON, with its time, severity, message and fields."""
 
     def format(self, record: logging.LogRecord) -> str:
         """Turn a record into one line of JSON.
@@ -92,7 +94,9 @@ class JsonFormatter(logging.Formatter):
         Returns:
             The line.
         """
-        return json.dumps({"time": self.formatTime(record, "%Y-%m-%dT%H:%M:%S"), **getattr(record, "fields", {})})
+        time_text = self.formatTime(record, "%Y-%m-%dT%H:%M:%S")
+        line = {"time": time_text, "severity": record.levelname, "message": record.getMessage()}
+        return json.dumps({**line, **getattr(record, "fields", {})})
 
 
 class NoMessage(logging.Filter):

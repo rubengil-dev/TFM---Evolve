@@ -14,7 +14,7 @@ from platform import python_version_tuple
 
 import pandas as pd
 
-from bioage.config.paths import ROOT
+from bioage.config.paths import ROOT, TRAINED_MODELS
 
 
 def data_fingerprint(data: pd.DataFrame) -> str:
@@ -32,13 +32,13 @@ def data_fingerprint(data: pd.DataFrame) -> str:
 
 
 def code_version() -> str:
-    """Git commit of the code, with '-dirty' if src/ has uncommitted changes.
+    """Git commit of the code, with '-dirty' if src/ has uncommitted changes (the saved models do not count).
 
     Returns:
         Short commit hash, with the mark if it applies.
     """
     commit = git("rev-parse", "--short", "HEAD")
-    changed = git("status", "--porcelain", "--", "src")
+    changed = git("status", "--porcelain", "--", "src", f":(exclude){TRAINED_MODELS.relative_to(ROOT).as_posix()}")
     return commit + ("-dirty" if changed else "")
 
 
@@ -50,7 +50,7 @@ def library_versions() -> dict[str, str]:
     Returns:
         Name → version.
     """
-    libraries = [re.split(r"[ ;<>=!~\[]", requirement)[0] for requirement in requires("bioage")]
+    libraries = [re.split(r"[ ;<>=!~\[]", requirement)[0] for requirement in requires("bioage-es")]
     return {name: installed_version(name) for name in ["python", *libraries]}
 
 

@@ -17,9 +17,7 @@ Lo que no encaje en esta descripción no va aquí.
 ## Decisiones pendientes
 - Aviso "Tenías esta edad cuando te hiciste la analítica (marzo de 2023)": falta el criterio (propuesta: si tiene más de 12 meses; sin fecha, no sale). El parser ya saca la fecha.
 - La tabla de mejores y peores parámetros puede quedar fuera de la primera versión de la app si vamos justos.
-- Almacén remoto de DVC: DagsHub o una carpeta local. Hay que elegirlo antes de montar DVC (fase 7).
-- Versión del modelo: registro de MLflow, o etiqueta de git con las huellas de datos y modelo (fase 7).
-- Monitorización: si se hace, qué se puede contar sin almacenar datos de salud (fase 7).
+- Monitorización, después de MLflow: si se hace y cómo, sin almacenar datos de salud. La rúbrica la puntúa siempre (Observabilidad no es condicional): una métrica de los logs, alerta con test, drift contra baseline y estrategia de reentrenamiento. Cuánto guarda los logs el plan gratis de Vercel, sin comprobar.
 
 ## Ideas y dudas
 - Secciones del parser: si con PDFs de otros labs falla el interruptor de orina (nota con "orina", título con cabeceras o con cifras), que el primer valor solo de sangre (hemoglobina, colesterol, AST…) cierre la sección y que gane la primera lectura con unidad conocida.

@@ -24,11 +24,15 @@ ENV UV_COMPILE_BYTECODE=1 \
 COPY --chown=user pyproject.toml uv.lock README.md LICENSE ./
 RUN uv sync --frozen --no-dev --group web --no-install-project
 
-# The project, installed from this folder: paths.py finds models/ from where its file is
+# The project, with its models in src/bioage/models/
 COPY --chown=user src/ src/
-COPY --chown=user models/ models/
 RUN uv sync --frozen --no-dev --group web
 COPY --chown=user --from=front /front/dist frontend/dist
 
 EXPOSE 7860
+
+# Health: Docker asks /api/health every 30 s and marks the container unhealthy if it stops answering
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:7860/api/health', timeout=4)"]
+
 CMD ["uvicorn", "bioage.app.api:app", "--host", "0.0.0.0", "--port", "7860"]

@@ -4,17 +4,22 @@
 - Older manifest without SHA-256 → keeps its date
 - New or changed file → its modification date; a changed one also warns
 - A failed download stops the step
+- The manifest in git lists every file to download, each with its SHA-256
+- With data/ only (skipped without it, not in git): every Bronze file still has the SHA-256 of the manifest
 """
 
 # Imports
+import csv
 import logging
 import os
 from pathlib import Path
 
 import pytest
 
+from bioage.config.paths import BRONZE, BRONZE_MANIFEST
 from bioage.pipeline import s1_download_bronze
-from bioage.pipeline.s1_download_bronze import download_date
+from bioage.pipeline.s1_download_bronze import build_jobs, download_date
+from bioage.utils.data_download import file_sha256
 
 OLD_DATE = "2026-10-17 16:42"
 
@@ -69,3 +74,21 @@ def test_failed_download_stops_bronze(tmp_path: Path, monkeypatch: pytest.Monkey
     monkeypatch.setattr(s1_download_bronze, "print_summary", lambda jobs, failed: None)
     with pytest.raises(RuntimeError, match="1 files not downloaded"):
         s1_download_bronze.run()
+
+
+def manifest_rows() -> list[dict]:
+    with BRONZE_MANIFEST.open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def test_manifest_lists_every_file_with_its_hash() -> None:
+    rows = manifest_rows()
+    expected = {job["dest"].relative_to(BRONZE).as_posix() for job in build_jobs()}
+    assert {row["path"] for row in rows} == expected
+    assert all(len(row["sha256"]) == 64 for row in rows)
+
+
+@pytest.mark.skipif(not (BRONZE / "1999_2000").exists(), reason="needs data/, not in git")
+def test_bronze_files_match_the_manifest() -> None:
+    changed = [row["path"] for row in manifest_rows() if file_sha256(BRONZE / row["path"]) != row["sha256"]]
+    assert changed == []

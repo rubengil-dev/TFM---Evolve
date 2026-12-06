@@ -4,7 +4,7 @@
 - 4 model levels, based on what the app needs.
 - Biological age reference and average of each group, fitted on the model's own risk
 - Margin ± and data needed, from the blocks of train (modeling/s7_margin.py)
-- Saved to models/<level>.joblib with its columns, what it was trained on and library versions
+- Saved to src/bioage/models/<level>.joblib with its columns, what it was trained on and library versions
 """
 
 # Imports
