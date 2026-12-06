@@ -36,9 +36,10 @@ from bioage.app.logs import crash_place, note, setup_logs, write_line
 from bioage.app.pdf_reader.read_pdf import read_pdf
 from bioage.app.predict import load_bundle
 from bioage.app.schemas import AppError, Correction, Mode, OddValue, Person, Reading, Result
-from bioage.app.utils import body_in_memory, extras_known, max_missing, routine_missing
+from bioage.app.utils import extras_known, max_missing, routine_missing
 from bioage.config.model_levels import LEVEL_COLUMNS
 from bioage.config.paths import FRONTEND_BUILD
+from bioage.config.pdf_settings import MAX_PDF_MB
 
 
 @asynccontextmanager
@@ -102,6 +103,26 @@ async def post_read(request: Request, mode: Mode) -> Reading:
     known = set(reading.lab_values) | {odd.variable for odd in reading.odd}
     note(request, missing=routine_missing(known), extras=extras_known(known))
     return reading
+
+
+async def body_in_memory(request: Request) -> bytes:
+    """Body of a request, kept in memory (a file form is written to disk above 1 MB).
+
+    Args:
+        request: The request.
+
+    Returns:
+        Its body.
+
+    Raises:
+        AppError: If it is larger than the largest PDF accepted.
+    """
+    body = bytearray()
+    async for chunk in request.stream():
+        body += chunk
+        if len(body) > MAX_PDF_MB * 1024**2:
+            raise AppError("unreadable")
+    return bytes(body)
 
 
 @app.post("/api/correct")

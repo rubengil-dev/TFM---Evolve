@@ -10,10 +10,12 @@
 - Nothing of the user in the errors, not even when the code fails
 - Contract: habits and their categories are the ones of the model
 - Latency: /api/calculate answers within MAX_SECONDS (median of a few calls, so that one slow call does not fail)
+- Body of a request: the pieces joined in order, up to the largest size; one byte more → refused
 - Web interface: at the root, checked again on every visit, without hiding the API; not built → not served
 """
 
 # Imports
+import asyncio
 import json
 import statistics
 import time
@@ -22,14 +24,14 @@ from pathlib import Path
 from typing import get_args
 
 import pytest
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
 
 from bioage.app import api
-from bioage.app.api import app
+from bioage.app.api import app, body_in_memory
 from bioage.app.calculate import model_row
 from bioage.app.predict import load_bundle, predict_age
-from bioage.app.schemas import Habits, Person
+from bioage.app.schemas import AppError, Habits, Person
 from bioage.app.utils import max_missing
 from bioage.config.app import BLOOD_GROUPS, HABIT_GROUPS, MAX_AGE, MIN_AGE
 from bioage.config.model_levels import LEVEL_COLUMNS, QUESTIONNAIRE, LabVariable
@@ -38,6 +40,7 @@ from bioage.config.pdf_settings import MAX_PDF_MB
 from made_up import LAB_VALUES, blood_test_pdf
 
 PDF = blood_test_pdf()
+LARGEST = MAX_PDF_MB * 1024**2
 ODD = {"variable": "potassium", "text": "4,5", "unit": "mmol/L"}
 HABITS = {"smoking": "former", "physical_activity": "moderate", "sedentary_hours": 7, "sleep_hours": 7}
 PERSON = {"lab_values": LAB_VALUES, "age": 45, "sex": "male", "weight": 80, "height": 175}
@@ -273,3 +276,27 @@ def test_front_is_mounted_after_the_api() -> None:
     if not FRONTEND_BUILD.is_dir():
         pytest.skip("front not built")
     assert app.routes[-1].name == "front"
+
+
+def made_up_request(pieces: list[bytes]) -> Request:
+    messages = [{"type": "http.request", "body": piece, "more_body": True} for piece in pieces]
+    messages.append({"type": "http.request", "body": b"", "more_body": False})
+
+    async def receive() -> dict:
+        return messages.pop(0)
+
+    return Request({"type": "http"}, receive)
+
+
+def test_pieces_are_joined_in_order() -> None:
+    pieces = [b"%PDF-", b"a" * 70_000, b"end"]
+    assert asyncio.run(body_in_memory(made_up_request(pieces))) == b"".join(pieces)
+
+
+def test_largest_size_is_accepted() -> None:
+    assert len(asyncio.run(body_in_memory(made_up_request([b"0" * LARGEST])))) == LARGEST
+
+
+def test_one_byte_more_is_refused() -> None:
+    with pytest.raises(AppError, match="unreadable"):
+        asyncio.run(body_in_memory(made_up_request([b"0" * LARGEST, b"0"])))

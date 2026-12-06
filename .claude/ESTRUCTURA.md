@@ -20,7 +20,8 @@ TFM/
 ├── .github/
 │   └── workflows/
 │       ├── ci.yml                    # CI: calidad, tests y seguridad
-│       └── health.yml                # Salud de la web, a diario
+│       ├── health.yml                # Salud de la web, a diario
+│       └── release.yml               # Publicación en PyPI y Docker Hub
 ├── data/                             # Datos (fuera de git, salvo el manifest)
 │   ├── 01_bronze/                    # NHANES crudo
 │   │   ├── 1999_2000/ … 2017_2018/   # Ficheros de la CDC, por ciclo
@@ -93,11 +94,6 @@ TFM/
 │   ├── tsconfig.json                 # TypeScript raíz
 │   ├── tsconfig.node.json            # TypeScript de Vite
 │   └── vite.config.ts                # Vite
-├── models/                           # Modelos entrenados
-│   ├── routine.joblib                # Nivel 1
-│   ├── extras.joblib                 # Nivel 2
-│   ├── questionnaire.joblib          # Nivel 3
-│   └── full.joblib                   # Nivel 4
 ├── notebooks/
 │   ├── 01_exploration_raw.ipynb      # Exploración (entregable)
 │   ├── 02_gold_sample.ipynb          # Muestra Entrega 02 (entregable)
@@ -156,6 +152,11 @@ TFM/
 │       │   ├── sources.py            # Fuentes externas
 │       │   ├── study.py              # Parámetros del estudio
 │       │   └── validation_rules.py   # Umbrales de validación
+│       ├── models/                   # Modelos entrenados (viajan con el paquete)
+│       │   ├── routine.joblib        # Nivel 1
+│       │   ├── extras.joblib         # Nivel 2
+│       │   ├── questionnaire.joblib  # Nivel 3
+│       │   └── full.joblib           # Nivel 4
 │       ├── modeling/
 │       │   ├── __init__.py
 │       │   ├── s1_split.py           # Split

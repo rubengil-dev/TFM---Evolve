@@ -110,14 +110,15 @@ wheels = [
 ]
 
 [[package]]
-name = "bioage"
-version = "1.0.1"
+name = "bioage-es"
+version = "1.0.2"
 source = { editable = "." }
 default-groups = ["dev", "web"]
 dependencies = [
     { name = "joblib" },
     { name = "numpy" },
     { name = "pandas" },
+    { name = "pydantic" },
     { name = "scikit-learn" },
     { name = "scikit-survival" },
     { name = "scipy" },
@@ -167,6 +168,7 @@ requires-dist = [
     { name = "joblib", specifier = "==1.6.0" },
     { name = "numpy", specifier = "==2.4.6" },
     { name = "pandas", specifier = "==2.3.3" },
+    { name = "pydantic", specifier = "==2.14.4" },
     { name = "scikit-learn", specifier = "==1.9.1" },
     { name = "scikit-survival", specifier = "==0.28.0" },
     { name = "scipy", specifier = "==1.17.1" },

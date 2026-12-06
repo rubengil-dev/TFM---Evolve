@@ -21,7 +21,7 @@
 | `full` | Everything |
 
 - **Output:** biological age, its margin ± (wider when values are missing and in young people at low risk) and the years each group of values adds or takes away.
-- **Files:** `models/<level>.joblib`, with the pipeline, its reference and margin, and the fingerprint of the data, the code commit and the library versions it was trained with.
+- **Files:** `src/bioage/models/<level>.joblib`, with the pipeline, its reference and margin, and the fingerprint of the data, the code commit and the library versions it was trained with.
 
 ## Training data
 - NHANES 1999-2018 with its public linked mortality up to 2019; adults aged 18 to 79, without pregnant women or people without a physical exam or any lab value.

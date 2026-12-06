@@ -1,7 +1,7 @@
 # Checks on every push and pull request; any red job leaves the run red:
 #   - lint: ruff check and format, with the version of uv.lock
 #   - tests: only the app dependencies, its web server and pytest, which proves they are enough to load the
-#     models and predict; without data/ (not in git) its tests are skipped, models/ is in git;
+#     models and predict; without data/ (not in git) its tests are skipped, src/bioage/models/ is in git;
 #     the tests of training code are not collected (tests/conftest.py)
 #   - training: every dependency and every test, so the training code runs end to end on a made-up Gold
 #     (smoke test of the training), with coverage of at least 80 % (pyproject.toml)

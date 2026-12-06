@@ -24,9 +24,8 @@ ENV UV_COMPILE_BYTECODE=1 \
 COPY --chown=user pyproject.toml uv.lock README.md LICENSE ./
 RUN uv sync --frozen --no-dev --group web --no-install-project
 
-# The project, installed from this folder: paths.py finds models/ from where its file is
+# The project, with its models in src/bioage/models/
 COPY --chown=user src/ src/
-COPY --chown=user models/ models/
 RUN uv sync --frozen --no-dev --group web
 COPY --chown=user --from=front /front/dist frontend/dist
 

@@ -1,0 +1,60 @@
+# Publishes a new version when ci passes on main, or by hand from the Actions tab:
+#   - pypi: builds the package (bioage-es, with its models) and uploads it, through Trusted Publishing
+#     (no token: PyPI trusts this workflow of this repo)
+#   - docker: builds the image and pushes it as <version> and latest to Docker Hub (rgg06/bioage),
+#     with the DOCKERHUB_TOKEN secret of the repo
+# Each one is skipped if that version is already published: a new version = a new `version` in pyproject.toml
+name: release
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  pypi:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - id: version
+        run: echo "version=$(uv version --short)" >> "$GITHUB_OUTPUT"
+      - id: published
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" "https://pypi.org/pypi/bioage-es/${{ steps.version.outputs.version }}/json")
+          echo "yes=$([ "$code" = 200 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.published.outputs.yes == 'false'
+        run: uv build
+      - if: steps.published.outputs.yes == 'false'
+        run: uv publish --trusted-publishing always
+
+  docker:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: rgg06/bioage
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - id: version
+        run: echo "version=$(uv version --short)" >> "$GITHUB_OUTPUT"
+      - id: published
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" "https://hub.docker.com/v2/repositories/$IMAGE/tags/${{ steps.version.outputs.version }}")
+          echo "yes=$([ "$code" = 200 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.published.outputs.yes == 'false'
+        run: echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u rgg06 --password-stdin
+      - if: steps.published.outputs.yes == 'false'
+        run: |
+          docker build -t "$IMAGE:${{ steps.version.outputs.version }}" -t "$IMAGE:latest" .
+          docker push "$IMAGE:${{ steps.version.outputs.version }}"
+          docker push "$IMAGE:latest"

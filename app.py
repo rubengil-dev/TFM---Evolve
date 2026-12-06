@@ -3,7 +3,7 @@
 import sys
 from pathlib import Path
 
-# The package from this folder, before any installed copy: paths.py finds models/ from where its file is
+# The package from this folder, before any installed copy: paths.py finds its models/ from where its file is
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 
 from bioage.app.api import app  # noqa: E402

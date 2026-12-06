@@ -24,9 +24,8 @@ uv run bioage-predict docs/example_person.json
 ## Structure
 ```
 TFM/
-├── src/bioage/     # The package: pipeline, model steps, app, configuration and shared functions
+├── src/bioage/     # The package: pipeline, model steps, app, trained models, configuration and shared functions
 ├── frontend/       # The web interface (React); how to run it is in its README
-├── models/         # One trained model per level, with its data fingerprint, code commit and versions
 ├── notebooks/      # Exploration, model comparison per level, biological age, PhenoAge and final evaluation
 ├── tests/          # Tests with pytest, mirroring src/
 ├── docs/           # Model card, example input, import graph and deliverables of the master's programme
@@ -159,16 +158,25 @@ docker run -p 7860:7860 rgg06/bioage
 
 3. Open http://localhost:7860 in your browser. Docker checks `/api/health` every 30 seconds and marks the container as `healthy`.
 
+### Releases
+When ci passes on `main`, [release.yml](.github/workflows/release.yml) publishes the version of `pyproject.toml` to [PyPI](https://pypi.org/project/bioage-es) and [Docker Hub](https://hub.docker.com/r/rgg06/bioage), unless it is already there. A new release is a new `version`.
+
 ## Artifacts
 What the project leaves behind besides the code: the trained models and the logs of the app.
 
-- **Models:** `models/<level>.joblib`, each with the data fingerprint, code commit and library versions it was trained with; details in the [model card](docs/MODEL_CARD.md).
+- **Models:** `src/bioage/models/<level>.joblib`, each with the data fingerprint, code commit and library versions it was trained with; details in the [model card](docs/MODEL_CARD.md).
 - **Logs:** one line of JSON per request, with time, severity, endpoint, status, mode, model level, error code, how many values were missing and duration; never values, age, sex or anything else of the user ([logs.py](src/bioage/app/logs.py)).
 
 ## Main limitations
 - Reference population from the United States: it is assumed to be equivalent to the Spanish one.
 - Some analytes change method between cycles with no official correction (for example RDW, which is left out of the model).
 - Biological age is less precise in young people at low risk.
+
+## Links
+- **Web:** https://bioage-es.vercel.app
+- **Code:** https://github.com/rubengil-dev/TFM---Evolve
+- **Docker image:** https://hub.docker.com/r/rgg06/bioage
+- **Python package (PyPI):** https://pypi.org/project/bioage-es
 
 ## License
 [AGPL-3.0](LICENSE), because the PDF reader (PyMuPDF) is AGPL.

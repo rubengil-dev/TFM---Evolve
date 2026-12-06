@@ -45,7 +45,8 @@ Lo que no encaje en esta descripción no va aquí. Las decisiones pendientes no 
   - [x] Repasar el proyecto ítem a ítem con `RUBRICA.md` y pasar a casillas lo que falte.
   - [x] Rúbrica, lo barato: comandos `bioage-train` y `bioage-predict`; README con inferencia, endpoints, artefactos, arquitectura, despliegue y ramas; model card; CONTRIBUTING; manifest en git con su test; logs con `severity` y `message`; test de latencia; CI con cobertura, pip-audit, detect-secrets y smoke del entrenamiento; `HEALTHCHECK` y salud diaria de la web.
   - [x] Probar la imagen de Docker con todos los cambios.
-  - [/] Publicar el paquete en PyPI y la imagen en Docker Hub.
+  - [x] Publicar la imagen en Docker Hub (`rgg06/bioage`).
+  - [/] Publicar el paquete en PyPI (`bioage-es`), solo, al pasar la CI en `main`.
   - [ ] MLflow: seguimiento de experimentos, registro con baseline y firma, alias challenger y champion, y promoción que los compare.
   - [x] En los textos de los notebooks, "Base" pasa a "Routine" y las cifras escritas, al día con sus salidas.
   - [ ] Entrega final: exponer la app.

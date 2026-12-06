@@ -1,17 +1,19 @@
 [project]
-name = "bioage"
-version = "1.0.1"
+name = "bioage-es"
+version = "1.0.2"
 description = "Biological age calculator from a routine blood test (+ optional questionnaire)"
 readme = "README.md"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
 authors = [{ name = "Rubén Gil" }]
 requires-python = "==3.12.*"
-# App: only what a saved model needs to load and predict (tests/utils/test_provenance.py checks it)
+# App: only what a saved model needs to load and predict, and pydantic to check the data of a person
+# (tests/utils/test_provenance.py checks it)
 dependencies = [
     "joblib==1.6.0",
     "numpy==2.4.6",
     "pandas==2.3.3",
+    "pydantic==2.14.4",
     "scikit-learn==1.9.1",
     "scikit-survival==0.28.0",
     "scipy==1.17.1",
@@ -62,6 +64,10 @@ entrypoint = "app:app"
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14.0"]
 build-backend = "uv_build"
+
+# Published as bioage-es (bioage is taken on PyPI), imported as bioage
+[tool.uv.build-backend]
+module-name = "bioage"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
