@@ -32,6 +32,7 @@ Cada archivo tiene una sola tarea. Pregúntale a cada uno lo que le toca.
 | `PROTOCOLOS.md` | Cómo se ejecuta cada procedimiento: cierre de sesión, pruebas, revisión integral… | Siempre (se importa) y, además, justo antes de ejecutar uno |
 | `TECNICO.md` | Con qué y dónde está construido, con las decisiones técnicas tomadas | Antes de tocar código, configuración o estructura |
 | `ESTILO.md` | Cómo se escribe, se organiza y se versiona: convenciones y mis gustos | Antes de tocar código, configuración o estructura |
+| `RUBRICA.md` | Con qué criterios evalúa el profesor la madurez MLOps del proyecto | Al planificar o revisar la fase de MLOps y antes de la entrega final |
 | `FUTURO.md` | Ideas buenas que quedan fuera del MVP | Al planificar una nueva versión o al ordenar `NOTAS.md` |
 | `NOTAS.md` | Bandeja de ideas sin clasificar y de decisiones pendientes que no bloquean | Al empezar una fase y en la revisión integral |
 

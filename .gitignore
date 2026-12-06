@@ -1,6 +1,10 @@
 # NHANES data (downloaded by the pipeline)
 data/*
 !data/README.md
+# Bronze manifest: which CDC files and their SHA-256 (the data version)
+!data/01_bronze/
+data/01_bronze/*
+!data/01_bronze/manifest.csv
 
 # Real blood tests
 private/*
@@ -11,6 +15,7 @@ private/*
 venv/
 __pycache__/
 *.pyc
+.coverage
 .ipynb_checkpoints/
 
 # Vercel: link of this folder to its project

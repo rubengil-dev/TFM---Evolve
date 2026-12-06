@@ -3,8 +3,9 @@
 # Imports
 from pathlib import Path
 
-# Root
+# Root of the repo, and of the package (what travels when it is installed)
 ROOT = Path(__file__).resolve().parents[3]
+PACKAGE = Path(__file__).resolve().parents[1]
 
 # Data layers
 DATA = ROOT / "data"
@@ -12,8 +13,8 @@ BRONZE = DATA / "01_bronze"
 SILVER = DATA / "02_silver"
 GOLD = DATA / "03_gold"
 
-# Trained models
-TRAINED_MODELS = ROOT / "models"
+# Trained models, inside the package so that they travel with it (pip install, Docker)
+TRAINED_MODELS = PACKAGE / "models"
 
 # Web interface built by npm (out of git)
 FRONTEND_BUILD = ROOT / "frontend" / "dist"

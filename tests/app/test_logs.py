@@ -23,7 +23,21 @@ from made_up import LAB_VALUES, blood_test_pdf
 
 PDF = blood_test_pdf()
 PERSON = {"lab_values": LAB_VALUES, "age": 45, "sex": "male", "weight": 80, "height": 175}
-FIELDS = {"time", "endpoint", "status", "error", "where", "mode", "level", "model", "missing", "extras", "ms"}
+FIELDS = {
+    "time",
+    "severity",
+    "message",
+    "endpoint",
+    "status",
+    "error",
+    "where",
+    "mode",
+    "level",
+    "model",
+    "missing",
+    "extras",
+    "ms",
+}
 
 
 class Lines(logging.Handler):
@@ -60,6 +74,7 @@ def test_calculate_writes_mode_level_and_counts(client: TestClient, lines: list[
     assert (line["mode"], line["level"], line["missing"], line["extras"]) == ("quick", "routine", 2, 1)
     assert line["model"] == load_bundle("routine")["trained_on"]["code"]
     assert isinstance(line["ms"], int)
+    assert (line["severity"], line["message"]) == ("INFO", "request")
 
 
 def test_read_writes_the_error_or_the_counts(client: TestClient, lines: list[dict]) -> None:
@@ -85,6 +100,7 @@ def test_wrong_data_and_failures_are_written(
     monkeypatch.setattr(api, "calculate", fail)
     client.post("/api/calculate", json=PERSON)
     assert [line["error"] for line in lines] == ["invalid", "crash"]
+    assert [line["severity"] for line in lines] == ["WARNING", "ERROR"]
     assert lines[1]["where"].startswith("ValueError at test_logs.py:")
     assert "glucose" not in json.dumps(lines)
 
