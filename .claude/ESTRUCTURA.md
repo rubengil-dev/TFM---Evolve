@@ -151,6 +151,7 @@ TFM/
 │       │   ├── renames.py            # Renombres
 │       │   ├── sources.py            # Fuentes externas
 │       │   ├── study.py              # Parámetros del estudio
+│       │   ├── tracking.py           # Experimento de MLflow
 │       │   └── validation_rules.py   # Umbrales de validación
 │       ├── models/                   # Modelos entrenados (viajan con el paquete)
 │       │   ├── routine.joblib        # Nivel 1
@@ -165,7 +166,8 @@ TFM/
 │       │   ├── s4_biological_age.py  # Riesgo a edad
 │       │   ├── s5_evaluation.py      # Evaluación
 │       │   ├── s6_group_years.py     # Años por grupo
-│       │   └── s7_margin.py          # Margen ±
+│       │   ├── s7_margin.py          # Margen ±
+│       │   └── s8_tracking.py        # Seguimiento en MLflow
 │       ├── pipeline/
 │       │   ├── __init__.py
 │       │   ├── s1_download_bronze.py # Descarga

@@ -8,6 +8,11 @@
 | **Data** | NHANES 1999-2018 (United States): 48,494 adults aged 18 to 79 and 5,425 deaths |
 | **Best result** | Same-age C-index of 0.727 in test, against 0.596 with age and sex alone |
 
+## Intended use
+- People upload their own blood test in PDF and get an age.
+- Only adults aged 18 to 79, the ages of the training data; outside that range the app does not calculate.
+- **Not** medical advice, a diagnosis or the state of an organ, and it gives no recommendations.
+
 ## Model
 - **Algorithm:** Cox proportional hazards (scikit-survival) inside a scikit-learn `Pipeline`.
 - **Preprocessing:** clipping to percentiles 0.1 and 99.9, gaps filled with the median of sex and age group, log of skewed variables, scaling and one-hot categories.

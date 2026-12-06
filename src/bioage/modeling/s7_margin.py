@@ -25,7 +25,7 @@ from joblib import Parallel, delayed
 from sklearn.isotonic import IsotonicRegression
 
 from bioage.config.app import BASE_LEVEL, EXTRAS_LEVELS, MARGIN_REPEATS, MIN_GAIN, MOVE_SHARE, MOVE_YEARS
-from bioage.config.model_levels import EXTRAS, LEVEL_COLUMNS, ROUTINE_LAB
+from bioage.config.model_levels import EXTRAS, LEVEL_COLUMNS, LEVEL_MODELS, ROUTINE_LAB
 from bioage.config.study import SPLIT_SEED
 from bioage.modeling.s1_split import split_data
 from bioage.modeling.s3_algorithms import build_pipeline, survival_target
@@ -46,7 +46,7 @@ def fit_margins(gold: pd.DataFrame) -> dict[str, dict]:
         Level → base (risk and years of its curve), routine_missing and, with Extras, extras_known and min_extras.
     """
     train, _, folds = split_data(gold)
-    blocks = {level: fit_blocks(train, folds, columns) for level, columns in LEVEL_COLUMNS.items()}
+    blocks = {level: fit_blocks(train, folds, columns, LEVEL_MODELS[level]) for level, columns in LEVEL_COLUMNS.items()}
     base = base_margin(train, blocks[BASE_LEVEL])
     margins = {level: {"base": base} for level in LEVEL_COLUMNS}
     logger.info("Margin: blocks fitted, base error measured")
@@ -67,13 +67,16 @@ def fit_margins(gold: pd.DataFrame) -> dict[str, dict]:
     return margins
 
 
-def fit_blocks(train: pd.DataFrame, folds: list[tuple[np.ndarray, np.ndarray]], columns: list[str]) -> list[tuple]:
+def fit_blocks(
+    train: pd.DataFrame, folds: list[tuple[np.ndarray, np.ndarray]], columns: list[str], name: str = "cox"
+) -> list[tuple]:
     """One model per block, fitted on the other blocks, with its reference; the blocks run in parallel.
 
     Args:
         train: Train part of Gold.
         folds: (fit positions, validation positions) of each block.
         columns: Columns of the level.
+        name: Algorithm of the level, key in MODELS.
 
     Returns:
         (people of the block, pipeline, reference) of each block.
@@ -81,7 +84,7 @@ def fit_blocks(train: pd.DataFrame, folds: list[tuple[np.ndarray, np.ndarray]], 
 
     def fit_block(fit_rows: np.ndarray, validation_rows: np.ndarray) -> tuple:
         fit = train.iloc[fit_rows]
-        pipeline = build_pipeline("cox", columns).fit(fit, survival_target(fit))
+        pipeline = build_pipeline(name, columns).fit(fit, survival_target(fit))
         return train.index[validation_rows], pipeline, fit_reference(risk_at_horizon(pipeline, fit), fit)
 
     return Parallel(n_jobs=-1)(delayed(fit_block)(*fold) for fold in folds)

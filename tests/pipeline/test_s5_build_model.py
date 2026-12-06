@@ -2,6 +2,7 @@
 
 - Each level built on a made-up Gold: the app reads its bundle, the typical person gets their own age back,
   and the bundle records the people, deaths and fingerprint it was trained on
+- Smoke test of the whole step on a made-up Gold, out of the project's folders: every level saved and tracked
 - With data/ only (skipped without it, not in git):
     - Same test people as in the final evaluation (the split follows row order, so a new Gold can move people)
     - Saved models trained on the current Gold
@@ -9,7 +10,9 @@
 
 # Imports
 import hashlib
+from pathlib import Path
 
+import mlflow
 import numpy as np
 import pandas as pd
 import pytest
@@ -17,7 +20,10 @@ import pytest
 from bioage.app.predict import load_bundle, predict_age
 from bioage.config.model_levels import LEVEL_COLUMNS
 from bioage.config.paths import GOLD_TABLE
+from bioage.config.tracking import EXPERIMENT
+from bioage.modeling import s7_margin, s8_tracking
 from bioage.modeling.s1_split import split_data
+from bioage.pipeline import s5_build_model
 from bioage.pipeline.s5_build_model import build_level
 from bioage.utils.provenance import data_fingerprint
 
@@ -41,6 +47,23 @@ def test_built_level_gives_the_typical_person_their_own_age(made_up_gold: pd.Dat
     assert bundle["c_index_fit"] > 0.6  # age alone orders who dies first
     years_older = pd.Series(predict_age(bundle, gold), index=gold.index) - gold["age"]
     assert years_older.groupby(gold["sex"]).median().abs().max() < 1
+
+
+def test_run_saves_and_tracks_every_level(
+    made_up_gold: pd.DataFrame, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rng = np.random.default_rng(1)
+    older_die_more = ((made_up_gold["age"] - 10) / 80).clip(0, 1)
+    made_up_gold.assign(death=rng.binomial(1, older_die_more)).to_parquet(tmp_path / "gold.parquet")
+    monkeypatch.setattr(s5_build_model, "GOLD_TABLE", tmp_path / "gold.parquet")
+    monkeypatch.setattr(s5_build_model, "TRAINED_MODELS", tmp_path / "models")
+    monkeypatch.setattr(s7_margin, "MARGIN_REPEATS", 1)  # one draw is enough for a smoke test
+    monkeypatch.setattr(s8_tracking, "MLFLOW_DB", tmp_path / "mlflow.db")
+    monkeypatch.setattr(s8_tracking, "MLFLOW_ARTIFACTS", tmp_path / "artifacts")
+    s5_build_model.run()
+    assert {path.stem for path in (tmp_path / "models").glob("*.joblib")} == set(LEVEL_COLUMNS)
+    runs = mlflow.search_runs(experiment_names=[EXPERIMENT])
+    assert sorted(runs["tags.level"]) == sorted(LEVEL_COLUMNS)
 
 
 @pytest.fixture(scope="module")
