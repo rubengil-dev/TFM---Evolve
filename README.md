@@ -31,6 +31,7 @@ TFM/
 ├── docs/           # Model card, example input, import graph and deliverables of the master's programme
 ├── data/           # Bronze → Silver → Gold layers; only the Bronze manifest is in git
 ├── mlflow/         # MLflow database (runs and model registry) and reports of each run, in git
+├── monitoring/     # Baseline of the drift, measured on real blood tests (counts only)
 └── private/        # Real blood tests in PDF to try the app; not in git
 ```
 
@@ -186,7 +187,7 @@ What the project leaves behind besides the code: the trained models and the logs
 - **Models:** `src/bioage/models/<level>.joblib`, each with the data fingerprint, code commit and library versions it was trained with; details in the [model card](docs/MODEL_CARD.md).
 - **MLflow runs:** one per level each time the models are trained, in `mlflow/` (in git): what it was trained with (algorithm, variables, people, deaths, data fingerprint), the cross-validated metrics of train (C-index, same-age C-index, calibration) and the margin, and its reports (calibration plot and table, C-index by age and by fold, columns, library versions and margin).
 - **Registered models:** one per level, `bioage-<level>`, with its versions, aliases and promotion tags ([below](#model-registry-and-promotion)).
-- **Logs:** one line of JSON per request, with time, severity, endpoint, status, mode, model level, error code, how many values were missing and duration; never values, age, sex or anything else of the user ([logs.py](src/bioage/app/logs.py)).
+- **Logs:** one line of JSON per request, with time, severity, endpoint, status, mode, model level, error code (and why a PDF was unreadable), how many values were missing, how many were left out for an unknown unit and duration; never values, age, sex or anything else of the user ([logs.py](src/bioage/app/logs.py)).
 
 ## Model registry and promotion
 Each level has its registered model in MLflow (`bioage-routine`, `bioage-extras`, `bioage-questionnaire`, `bioage-full`). Every version is the whole bundle (pipeline, biological age reference, groups and margin) as a `pyfunc` model, with its signature (the columns of the level → biological age) and the exact library versions it needs.
@@ -199,6 +200,28 @@ Each level has its registered model in MLflow (`bioage-routine`, `bioage-extras`
 - Each version keeps its tags: `role` (baseline or challenger) and `promotion` (won, lost or forced).
 
 NOTE: MLflow stores the absolute path of the reports: in another folder, `mlflow ui` shows the metrics and parameters but not the reports, which are still in `mlflow/artifacts/`.
+
+## Monitoring
+The model never gets its outcome (whether someone dies in 10 years), so monitoring does not check accuracy: it checks that people get an age and, above all, that the PDF reader understands the blood tests that arrive.
+
+```bash
+uv run bioage-monitor logs.jsonl
+```
+
+It reads the logs of the app (one JSON line per request, also wrapped by the hosting or as a JSON list), prints the metrics and **exits 1 if an alert fires**, so a job running it turns red. Vercel's free plan keeps the logs for 1 hour: export them from its dashboard to run it.
+
+- **Metrics from the logs:** requests per endpoint, crashes, outcome of each read (an unreadable PDF by its reason: not a PDF, damaged, a scan, no biomarker), reads the parser failed, Routine values missing, level of each calculation and latency p95.
+- **Parser failure:** a PDF with text where no biomarker is found, or values left out for an unknown unit. A `too_few` with neither is a blood test that really lacks values, not a parser problem.
+- **Alerts** ([config/monitoring.py](src/bioage/config/monitoring.py)), from 20 requests on: the parser failed more than 20 % of the reads, the code failed in more than 2 % of the requests, or drift.
+- **Drift against a baseline:** PSI of the Routine values missing per PDF against [monitoring/baseline.json](monitoring/baseline.json), measured on 16 real blood tests from several Spanish labs (counts only); above 0.25, alert. Measure it again with `uv run bioage-monitor --write-baseline` (needs `private/`).
+- **Tests:** each alert fires above its limit and not below, and the lines the app really writes are the ones the monitor reads ([test_monitor.py](tests/app/test_monitor.py), [test_cmd_monitor.py](tests/app/test_cmd_monitor.py)).
+
+### Retraining strategy
+The model learns from NHANES, which does not change with the use of the app, so the app's drift does not trigger a retraining:
+
+- **Retrain** when NHANES publishes new cycles with linked mortality, or the CDC corrects the data. Run `bioage-train`; each level becomes a challenger, and `bioage-promote` makes it champion only if it beats the current one ([above](#model-registry-and-promotion)).
+- **Fix the PDF reader**, not the model, when the parser alert fires: get a blood test from the lab that fails, add it with its checked values to the regression test, and extend the names or units.
+- **Review the data rules** (most values missing, Extras needed) when the drift alert holds: the blood tests that arrive lack more values than the ones they were set with.
 
 ## Main limitations
 - Reference population from the United States: it is assumed to be equivalent to the Spanish one.

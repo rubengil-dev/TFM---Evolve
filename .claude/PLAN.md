@@ -41,15 +41,10 @@ Lo que no encaje en esta descripción no va aquí. Las decisiones pendientes no 
   - [x] FastAPI sirve el React compilado; Python 3.12; Vercel con el servidor en París y Docker como plan B.
   - [x] Probada con PDFs reales desde el ordenador y el móvil; la letra pequeña dice qué guarda el hosting.
 - [x] **Fase 6, textos:** revisión completa de los textos de todas las pantallas, con la ventana de peso y talla, la corona y "¿De dónde sale tu edad?" en el resultado.
-- [*] **Fase 7, MLOps:** lo que pide la rúbrica de madurez (`RUBRICA.md`); los tests, la CI y la trazabilidad ya están hechos en la fase 3.
-  - [x] Repasar el proyecto ítem a ítem con `RUBRICA.md` y pasar a casillas lo que falte.
-  - [x] Rúbrica, lo barato: comandos `bioage-train` y `bioage-predict`; README con inferencia, endpoints, artefactos, arquitectura, despliegue y ramas; model card; CONTRIBUTING; manifest en git con su test; logs con `severity` y `message`; test de latencia; CI con cobertura, pip-audit, detect-secrets y smoke del entrenamiento; `HEALTHCHECK` y salud diaria de la web.
-  - [x] Probar la imagen de Docker con todos los cambios.
-  - [x] Publicar la imagen en Docker Hub (`rgg06/bioage`).
-  - [x] Publicar el paquete en PyPI (`bioage-es`), solo, al pasar la CI en `main`.
-  - [x] MLflow, con la base de datos en git:
-    - [x] Base de datos y seguimiento: un run por nivel con métricas de validación cruzada en train y sus informes.
-    - [x] Registro y promoción: baseline, firma, alias challenger y champion, y `bioage-promote` (con `--force` para correcciones).
-    - [x] Reentreno, primera promoción y documentación.
-  - [ ] Monitorización y drift, sin almacenar datos de salud: una métrica de los logs, alerta con test, drift contra baseline y estrategia de reentrenamiento; antes, comprobar cuánto guarda los logs el plan gratis de Vercel.
-  - [x] En los textos de los notebooks, "Base" pasa a "Routine" y las cifras escritas, al día con sus salidas.
+- [x] **Fase 7, MLOps:** lo que pide la rúbrica de madurez (`RUBRICA.md`).
+  - [x] Comandos, README, model card, CONTRIBUTING, logs estructurados, latencia, CI con cobertura, pip-audit, detect-secrets y smoke del entrenamiento, y salud diaria de la web.
+  - [x] Docker probado y publicado en Docker Hub (`rgg06/bioage`); paquete en PyPI (`bioage-es`) al pasar la CI en `main`.
+  - [x] MLflow en git: seguimiento, registro con baseline y firma, challenger y champion, y `bioage-promote`.
+  - [x] Monitorización: motivos de `unreadable` y unidades desconocidas en los logs, `bioage-monitor` con alertas y drift contra las analíticas reales, y estrategia de reentrenamiento.
+- [*] **Fase 8, aviso de la edad:** "Tenías esta edad cuando te hiciste la analítica (marzo de 2023)" si la analítica tiene más de 12 meses; sin fecha, no sale. Se afina al llegar.
+  - [ ] Antes, revisar las etiquetas de la fecha: en el laboratorio de ruly1, "Fecha:" es la de impresión y la buena es "Fecha de la valoración"; con fecha de nacimiento y sin edad, la edad saldría mal.

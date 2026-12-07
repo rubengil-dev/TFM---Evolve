@@ -15,6 +15,7 @@ from bioage.app.pdf_reader.pdf_to_table import pdf_to_table
 from bioage.app.pdf_reader.read_patient import read_patient
 from bioage.app.pdf_reader.standardize_names import match_name
 from bioage.app.schemas import AppError, OddValue, Reading
+from bioage.app.utils import extras_known, routine_missing
 from bioage.app.validation import check_age, check_enough, is_possible
 from bioage.config.pdf_settings import PDF_MARK, PDF_MARK_WITHIN
 
@@ -29,22 +30,36 @@ def read_pdf(pdf: bytes, max_missing: int) -> Reading:
         max_missing: Most Routine values that can be missing, in the mode the user chose.
 
     Returns:
-        What was read.
+        What was read, with its counts for the logs (Routine missing, Extras, values with an unknown unit).
 
     Raises:
-        AppError: If it is not a blood test in PDF, lacks too many values, or is out of the ages.
+        AppError: If it is not a blood test in PDF (its reason, for the logs), lacks too many values (with the
+            counts), or is out of the ages.
     """
     if PDF_MARK not in pdf[:PDF_MARK_WITHIN]:
-        raise AppError("unreadable")
+        raise AppError("unreadable", log={"reason": "not_pdf"})
     rows = pdf_to_table(pdf)
     if not is_blood_test(rows):
-        raise AppError("unreadable")
-    lab_values, odd = sort_values(extract_values(rows))
+        raise AppError("unreadable", log={"reason": "not_lab"})
+    values = extract_values(rows)
+    lab_values, odd = sort_values(values)
+    known = set(lab_values) | {value.variable for value in odd}
+    counts = {
+        "missing": routine_missing(known),
+        "extras": extras_known(known),
+        "unknown_unit": sum(value.factor is None for value in values.values()),
+    }
     patient = read_patient(rows)
     if patient.age is not None:
         check_age(patient.age)
-    check_enough(set(lab_values) | {value.variable for value in odd}, max_missing)
-    return Reading(lab_values=lab_values, sex=patient.sex, age=patient.age, odd=odd)
+    try:
+        check_enough(known, max_missing)
+    except AppError as error:
+        error.log.update(counts)  # too_few: whether the parser left values out tells it from a short blood test
+        raise
+    reading = Reading(lab_values=lab_values, sex=patient.sex, age=patient.age, odd=odd)
+    reading.counts.update(counts)
+    return reading
 
 
 def is_blood_test(rows: list[list[str]]) -> bool:

@@ -16,9 +16,10 @@ Lo que no encaje en esta descripción no va aquí.
 # Contenido
 
 ## Revisión integral
-Sesiones desde la última: 2
+Sesiones desde la última: 0
 
 ## Bloqueos
 
 ## Me toca a mí
+- Tras desplegar la monitorización: usar la web, exportar los logs de Vercel (los guarda 1 hora) y pasárselos a `bioage-monitor`, como prueba de ejecución real.
 - Conseguir analíticas de ejemplo de distintos laboratorios españoles para probar el parser (tengo PDFs propios).

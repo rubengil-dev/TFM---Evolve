@@ -1,7 +1,8 @@
 """Tests: App - One line of JSON per request, with nothing of the user.
 
 - Calculate: mode, level, model that answered, values missing and Extras, ok
-- Read: the error code when it fails, the counts when it works
+- Read: the error code when it fails (with the reason of an unreadable PDF, and the counts of too_few), the
+  counts when it works (also values with an unknown unit)
 - Data that do not match the schema → error "invalid"; the code fails → "crash", with kind and place
 - Only these fields, and none of the values sent; a path that is not an endpoint → "unknown"
 - The health check is not written; uvicorn stops writing the IP and the message of a crash
@@ -36,6 +37,8 @@ FIELDS = {
     "model",
     "missing",
     "extras",
+    "unknown_unit",
+    "reason",
     "ms",
 }
 
@@ -81,12 +84,13 @@ def test_read_writes_the_error_or_the_counts(client: TestClient, lines: list[dic
     client.post("/api/read?mode=full", content=b"not a pdf")
     client.post("/api/read?mode=full", content=PDF)
     assert (lines[0]["status"], lines[0]["error"], lines[0]["mode"]) == ("error", "unreadable", "full")
-    assert (lines[1]["status"], lines[1]["missing"], lines[1]["extras"]) == ("ok", 0, 0)
+    assert lines[0]["reason"] == "not_pdf"
+    assert (lines[1]["status"], lines[1]["missing"], lines[1]["extras"], lines[1]["unknown_unit"]) == ("ok", 0, 0, 0)
 
 
-def test_too_few_values_are_written(client: TestClient, lines: list[dict]) -> None:
+def test_too_few_values_are_written_with_their_counts(client: TestClient, lines: list[dict]) -> None:
     client.post("/api/read?mode=quick", content=blood_test_pdf({"glucose": 98, "sodium": 140}))
-    assert lines[0]["error"] == "too_few"
+    assert (lines[0]["error"], lines[0]["missing"], lines[0]["unknown_unit"]) == ("too_few", 13, 0)
 
 
 def test_wrong_data_and_failures_are_written(

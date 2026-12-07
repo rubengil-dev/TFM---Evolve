@@ -58,12 +58,12 @@ def pdf_to_table(pdf: bytes) -> list[list[str]]:
     try:
         with pymupdf.open(stream=pdf, filetype="pdf") as document:
             if document.needs_pass:
-                raise AppError("unreadable")
+                raise AppError("unreadable", log={"reason": "damaged"})
             rows = [split_cells(row) for page in document for row in group_rows(page_pieces(page))]
     except RuntimeError as error:  # MuPDF errors, damaged files included
-        raise AppError("unreadable") from error
+        raise AppError("unreadable", log={"reason": "damaged"}) from error
     if sum(len(cell) for row in rows for cell in row) < MIN_TEXT_CHARS:
-        raise AppError("unreadable")
+        raise AppError("unreadable", log={"reason": "no_text"})  # a scan or a photo
     return rows
 
 

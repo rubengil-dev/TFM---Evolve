@@ -10,6 +10,8 @@ What the app runs:
 - `cmd_predict.py`: Only for the `bioage-predict` command: the result of the people in a JSON file, without the web.
 - `utils.py`: Functions shared within the app.
 - `logs.py`: One line of JSON per request, with nothing of the user.
+- `monitor.py`: Logs → metrics, alerts and drift.
+- `cmd_monitor.py`: Only for the `bioage-monitor` command: report of a log file, red if an alert fires.
 - `pdf_reader/`: Reads a blood test in PDF: the values of the model, and age and sex if it has them.
 
 Run it with `uv run uvicorn bioage.app.api:app --reload`; the endpoints can be tried at http://127.0.0.1:8000/docs.

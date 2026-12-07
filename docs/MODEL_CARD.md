@@ -48,6 +48,9 @@
 
 - **Results:** every level beats the previous one, `routine` ties with PhenoAge and the other three beat it. At most 0.012 lost in test against cross-validation, and the median biological age of each age and sex group stays within ±1.1 years of the real age.
 
+## Monitoring and retraining
+The outcome (death within 10 years) never reaches the app, so its accuracy cannot be watched in use. `bioage-monitor` watches the logs instead: reads the parser failed, crashes, and drift of how many values each blood test lacks against a baseline of real ones. It is retrained when NHANES publishes new cycles with mortality, and promoted only if it beats the champion. Details in the [README](../README.md#monitoring).
+
 ## Limitations
 - **Young people at low risk:** few deaths, so the biological age can fall short by 4 to 9.5 years and the ranking is poorer at 18-29; the margin ± is wider there.
 - **Population from the United States,** assumed equivalent to the Spanish one; there is no public Spanish data with mortality to check it.
