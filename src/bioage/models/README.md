@@ -1,6 +1,7 @@
 # models/
 
-The trained model of each level (fitted pipeline, the biological age reference and its gold columns), one `.joblib` per level: `routine`, `extras`, `questionnaire` and `full`. 
+The trained model of each level (fitted pipeline, the biological age reference and its gold columns), one `.joblib` per level: `routine`, `extras`, `questionnaire` and `full`.
+Each is the bundle of the `champion` version of its level in MLflow, copied here by `bioage-promote`; training alone does not change them.
 
 Load them with `bioage.app.predict.load_bundle`, never with `joblib` directly: it fails if the installed versions differ from the saved ones.
 

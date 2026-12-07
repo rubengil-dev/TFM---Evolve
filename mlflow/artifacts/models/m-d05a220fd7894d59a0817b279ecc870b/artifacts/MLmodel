@@ -1,0 +1,30 @@
+artifact_path: file:///C:/Data/1_MisCosas/Evolve/TFM/mlflow/artifacts/models/m-d05a220fd7894d59a0817b279ecc870b/artifacts
+flavors:
+  python_function:
+    artifacts:
+      bundle:
+        path: artifacts/bundle.joblib
+        uri: C:\Users\Lap-user\AppData\Local\Temp\tmpiu1mbefa\bundle.joblib
+    cloudpickle_version: 3.1.2
+    code: null
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.pyfunc.model
+    python_model: python_model.pkl
+    python_version: 3.12.15
+    streamable: false
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: m-d05a220fd7894d59a0817b279ecc870b
+model_size_bytes: 165934
+model_uuid: m-d05a220fd7894d59a0817b279ecc870b
+prompts: null
+run_id: 60ba19a561b04363b52ef01e53216746
+signature:
+  inputs: '[{"type": "double", "name": "age", "required": true}, {"type": "string",
+    "name": "sex", "required": true}]'
+  outputs: '[{"type": "double", "name": "biological_age", "required": true}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-06 20:17:31.238837'

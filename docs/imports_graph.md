@@ -32,8 +32,10 @@ flowchart LR
     modeling_s5_evaluation[s5_evaluation]
     modeling_s6_group_years[s6_group_years]
     modeling_s7_margin[s7_margin]
+    modeling_s8_tracking[s8_tracking]
   end
   subgraph pipeline
+    pipeline_cmd_promote[cmd_promote]
     pipeline_s1_download_bronze[s1_download_bronze]
     pipeline_s2_build_raw_silver[s2_build_raw_silver]
     pipeline_s3_build_clean_silver[s3_build_clean_silver]
@@ -107,6 +109,9 @@ flowchart LR
   modeling_s7_margin --> modeling_s4_biological_age
   modeling_s7_margin --> modeling_s5_evaluation
   modeling_s7_margin --> utils_features
+  modeling_s8_tracking --> modeling_s4_biological_age
+  modeling_s8_tracking --> modeling_s5_evaluation
+  pipeline_cmd_promote --> modeling_s8_tracking
   pipeline_s1_download_bronze --> utils_data_download
   pipeline_s1_download_bronze --> utils_nhanes
   pipeline_s2_build_raw_silver --> utils_nhanes
@@ -116,11 +121,13 @@ flowchart LR
   pipeline_s4_build_gold --> utils_features
   pipeline_s4_build_gold --> utils_step_info
   pipeline_s4_build_gold --> utils_validation
+  pipeline_s5_build_model --> modeling_s1_split
   pipeline_s5_build_model --> modeling_s3_algorithms
   pipeline_s5_build_model --> modeling_s4_biological_age
   pipeline_s5_build_model --> modeling_s5_evaluation
   pipeline_s5_build_model --> modeling_s6_group_years
   pipeline_s5_build_model --> modeling_s7_margin
+  pipeline_s5_build_model --> modeling_s8_tracking
   pipeline_s5_build_model --> utils_provenance
   pipeline_s5_build_model --> utils_step_info
   utils_notebook_helpers --> modeling_s2_preprocessing

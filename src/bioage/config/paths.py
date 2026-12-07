@@ -16,6 +16,11 @@ GOLD = DATA / "03_gold"
 # Trained models, inside the package so that they travel with it (pip install, Docker)
 TRAINED_MODELS = PACKAGE / "models"
 
+# MLflow: database of the runs and their reports (in git, as evidence)
+MLFLOW = ROOT / "mlflow"
+MLFLOW_DB = MLFLOW / "mlflow.db"
+MLFLOW_ARTIFACTS = MLFLOW / "artifacts"
+
 # Web interface built by npm (out of git)
 FRONTEND_BUILD = ROOT / "frontend" / "dist"
 

@@ -30,6 +30,7 @@ TFM/
 ├── tests/          # Tests with pytest, mirroring src/
 ├── docs/           # Model card, example input, import graph and deliverables of the master's programme
 ├── data/           # Bronze → Silver → Gold layers; only the Bronze manifest is in git
+├── mlflow/         # MLflow database (runs and model registry) and reports of each run, in git
 └── private/        # Real blood tests in PDF to try the app; not in git
 ```
 
@@ -107,10 +108,28 @@ uv run ruff format
 uv run pre-commit install
 ```
 
-- Download NHANES (about 400 MB, resumable), build the data layers and retrain the four models:
+- Download NHANES (about 400 MB, resumable), build the data layers and retrain the four models, registered in MLflow as challengers (the app's models do not change yet):
 
 ```bash
 uv run bioage-train
+```
+
+- Promote each challenger that beats its champion: it becomes the model the app loads ([how](#model-registry-and-promotion)):
+
+```bash
+uv run bioage-promote
+```
+
+- Promote even if it is worse, for a correction (e.g. people that should never have been in the data), with the reason:
+
+```bash
+uv run bioage-promote --force "Remove pregnant women"
+```
+
+- See the runs, their metrics and reports, and the registered versions, at http://localhost:5000:
+
+```bash
+uv run mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db
 ```
 
 - Work on the web interface with live reload, at http://localhost:5173 (the app from step 6 must be running):
@@ -165,7 +184,21 @@ When ci passes on `main`, [release.yml](.github/workflows/release.yml) publishes
 What the project leaves behind besides the code: the trained models and the logs of the app.
 
 - **Models:** `src/bioage/models/<level>.joblib`, each with the data fingerprint, code commit and library versions it was trained with; details in the [model card](docs/MODEL_CARD.md).
+- **MLflow runs:** one per level each time the models are trained, in `mlflow/` (in git): what it was trained with (algorithm, variables, people, deaths, data fingerprint), the cross-validated metrics of train (C-index, same-age C-index, calibration) and the margin, and its reports (calibration plot and table, C-index by age and by fold, columns, library versions and margin).
+- **Registered models:** one per level, `bioage-<level>`, with its versions, aliases and promotion tags ([below](#model-registry-and-promotion)).
 - **Logs:** one line of JSON per request, with time, severity, endpoint, status, mode, model level, error code, how many values were missing and duration; never values, age, sex or anything else of the user ([logs.py](src/bioage/app/logs.py)).
+
+## Model registry and promotion
+Each level has its registered model in MLflow (`bioage-routine`, `bioage-extras`, `bioage-questionnaire`, `bioage-full`). Every version is the whole bundle (pipeline, biological age reference, groups and margin) as a `pyfunc` model, with its signature (the columns of the level → biological age) and the exact library versions it needs.
+
+- **Versions:** version 1 is the **baseline**, a Cox with age and sex only (the biological age is the real age); every `bioage-train` adds a new version per level.
+- **Aliases:** `champion` is the version in production, whose bundle is `src/bioage/models/<level>.joblib`; `challenger` is the last one trained, trying to beat it. The baseline starts as champion.
+- **Promotion (`bioage-promote`), run by hand after training, decided by the metric:** the challenger becomes champion if its same-age C-index (5-fold cross-validation on train) beats the champion's by at least 0.002; then it stops being challenger and its bundle is copied to `src/bioage/models/`. Otherwise the champion stays.
+- **Corrections:** `--force "reason"` promotes even if worse, and keeps the reason in the version: a fix to the data must go in whatever its metric.
+- **Different data:** if champion and challenger were trained on different data, it warns and tags the version (`data_changed`), but does not stop: the gain may come from the data.
+- Each version keeps its tags: `role` (baseline or challenger) and `promotion` (won, lost or forced).
+
+NOTE: MLflow stores the absolute path of the reports: in another folder, `mlflow ui` shows the metrics and parameters but not the reports, which are still in `mlflow/artifacts/`.
 
 ## Main limitations
 - Reference population from the United States: it is assumed to be equivalent to the Spanish one.

@@ -1,6 +1,6 @@
 [project]
 name = "bioage-es"
-version = "1.0.2"
+version = "1.1.0"
 description = "Biological age calculator from a routine blood test (+ optional questionnaire)"
 readme = "README.md"
 license = "AGPL-3.0-only"
@@ -23,6 +23,7 @@ dependencies = [
 [project.scripts]
 bioage-train = "bioage.main:main"
 bioage-predict = "bioage.app.cmd_predict:predict"
+bioage-promote = "bioage.pipeline.cmd_promote:promote"
 
 [dependency-groups]
 # Web: server of the app; apart from the dependencies because a model does not depend on it
@@ -42,6 +43,7 @@ dev = [
     "ipykernel==7.4.0",
     "lifelines==0.30.3",
     "matplotlib==3.11.2",
+    "mlflow==3.18.0",
     "nbconvert==7.17.2",
     "optuna==5.0.0",
     "pre-commit==4.7.0",
