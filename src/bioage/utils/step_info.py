@@ -45,16 +45,16 @@ def print_layer_summary(table: pd.DataFrame, path: Path) -> None:
     print(coverage.to_string())
 
 
-def print_model_summary(bundle: dict, path: Path) -> None:
-    """Print the variables, people, training C-index, code and file of a level.
+def print_model_summary(bundle: dict, where: str) -> None:
+    """Print the variables, people, training C-index, code and where a level was saved.
 
     Args:
-        bundle: Saved bundle of the level.
-        path: File it was saved to.
+        bundle: Bundle of the level.
+        where: Where it was saved, e.g. its registered version.
     """
     trained_on = bundle["trained_on"]
     print(
         f"{bundle['level']}: {len(bundle['columns'])} variables"
         f" | {trained_on['people']} people, {trained_on['deaths']} deaths"
-        f" | C-index in training data {bundle['c_index_fit']:.4f} | code {trained_on['code']} | {path.name}"
+        f" | C-index in training data {bundle['c_index_fit']:.4f} | code {trained_on['code']} | {where}"
     )

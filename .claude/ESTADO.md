@@ -19,9 +19,6 @@ Lo que no encaje en esta descripción no va aquí.
 Sesiones desde la última: 2
 
 ## Bloqueos
-- **Publicación automática sin permisos.** Frena la casilla de PyPI (fase 7): `release.yml` no puede publicar hasta que PyPI confíe en el workflow y GitHub tenga el token de Docker Hub. Lo desbloquean mis dos tareas de abajo.
 
 ## Me toca a mí
-- En PyPI (cuenta `ruben-gil`), añadir el pending publisher: proyecto `bioage-es`, owner `rubengil-dev`, repo `TFM---Evolve`, workflow `release.yml`.
-- Crear un token de Docker Hub (Read & Write) y guardarlo en GitHub como secreto `DOCKERHUB_TOKEN`.
 - Conseguir analíticas de ejemplo de distintos laboratorios españoles para probar el parser (tengo PDFs propios).

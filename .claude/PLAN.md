@@ -46,7 +46,10 @@ Lo que no encaje en esta descripción no va aquí. Las decisiones pendientes no 
   - [x] Rúbrica, lo barato: comandos `bioage-train` y `bioage-predict`; README con inferencia, endpoints, artefactos, arquitectura, despliegue y ramas; model card; CONTRIBUTING; manifest en git con su test; logs con `severity` y `message`; test de latencia; CI con cobertura, pip-audit, detect-secrets y smoke del entrenamiento; `HEALTHCHECK` y salud diaria de la web.
   - [x] Probar la imagen de Docker con todos los cambios.
   - [x] Publicar la imagen en Docker Hub (`rgg06/bioage`).
-  - [/] Publicar el paquete en PyPI (`bioage-es`), solo, al pasar la CI en `main`.
-  - [ ] MLflow: seguimiento de experimentos, registro con baseline y firma, alias challenger y champion, y promoción que los compare.
+  - [x] Publicar el paquete en PyPI (`bioage-es`), solo, al pasar la CI en `main`.
+  - [x] MLflow, con la base de datos en git:
+    - [x] Base de datos y seguimiento: un run por nivel con métricas de validación cruzada en train y sus informes.
+    - [x] Registro y promoción: baseline, firma, alias challenger y champion, y `bioage-promote` (con `--force` para correcciones).
+    - [x] Reentreno, primera promoción y documentación.
+  - [ ] Monitorización y drift, sin almacenar datos de salud: una métrica de los logs, alerta con test, drift contra baseline y estrategia de reentrenamiento; antes, comprobar cuánto guarda los logs el plan gratis de Vercel.
   - [x] En los textos de los notebooks, "Base" pasa a "Routine" y las cifras escritas, al día con sus salidas.
-  - [ ] Entrega final: exponer la app.

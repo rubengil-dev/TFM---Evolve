@@ -1,0 +1,26 @@
+{
+  "columns": [
+    "age",
+    "sex",
+    "bmi",
+    "hemoglobin",
+    "erythrocytes",
+    "mchc",
+    "neutrophils",
+    "lymphocytes",
+    "monocytes",
+    "glucose",
+    "creatinine",
+    "urea",
+    "uric_acid",
+    "hdl",
+    "ast",
+    "alt",
+    "sodium",
+    "potassium",
+    "smoking",
+    "physical_activity",
+    "sedentary_hours",
+    "sleep_hours"
+  ]
+}
