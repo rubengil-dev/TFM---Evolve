@@ -1,0 +1,47 @@
+artifact_path: file:///C:/Data/1_MisCosas/Evolve/TFM/mlflow/artifacts/models/m-7fcd18395094488e84103d449c5ac5a7/artifacts
+flavors:
+  python_function:
+    artifacts:
+      bundle:
+        path: artifacts/bundle.joblib
+        uri: C:\Users\Lap-user\AppData\Local\Temp\tmp62am222m\bundle.joblib
+    cloudpickle_version: 3.1.2
+    code: null
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.pyfunc.model
+    python_model: python_model.pkl
+    python_version: 3.12.15
+    streamable: false
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: m-7fcd18395094488e84103d449c5ac5a7
+model_size_bytes: 199712
+model_uuid: m-7fcd18395094488e84103d449c5ac5a7
+prompts: null
+run_id: 3c67be72657f4a999d6672f540129e81
+signature:
+  inputs: '[{"type": "double", "name": "age", "required": true}, {"type": "string",
+    "name": "sex", "required": true}, {"type": "double", "name": "bmi", "required":
+    true}, {"type": "double", "name": "hemoglobin", "required": true}, {"type": "double",
+    "name": "erythrocytes", "required": true}, {"type": "double", "name": "mchc",
+    "required": true}, {"type": "double", "name": "neutrophils", "required": true},
+    {"type": "double", "name": "lymphocytes", "required": true}, {"type": "double",
+    "name": "monocytes", "required": true}, {"type": "double", "name": "glucose",
+    "required": true}, {"type": "double", "name": "creatinine", "required": true},
+    {"type": "double", "name": "urea", "required": true}, {"type": "double", "name":
+    "uric_acid", "required": true}, {"type": "double", "name": "hdl", "required":
+    true}, {"type": "double", "name": "ast", "required": true}, {"type": "double",
+    "name": "alt", "required": true}, {"type": "double", "name": "sodium", "required":
+    true}, {"type": "double", "name": "potassium", "required": true}, {"type": "double",
+    "name": "ggt", "required": true}, {"type": "double", "name": "alkaline_phosphatase",
+    "required": true}, {"type": "double", "name": "albumin", "required": true}, {"type":
+    "double", "name": "vitamin_d", "required": true}, {"type": "double", "name": "chloride",
+    "required": true}, {"type": "double", "name": "phosphorus", "required": true},
+    {"type": "double", "name": "ldh", "required": true}, {"type": "double", "name":
+    "urine_acr", "required": true}]'
+  outputs: '[{"type": "double", "name": "biological_age", "required": true}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-06 20:19:32.816196'

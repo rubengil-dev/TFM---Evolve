@@ -94,6 +94,9 @@ TFM/
 │   ├── tsconfig.json                 # TypeScript raíz
 │   ├── tsconfig.node.json            # TypeScript de Vite
 │   └── vite.config.ts                # Vite
+├── mlflow/                         # MLflow (en git)
+│   ├── mlflow.db                     # Runs y registro de modelos
+│   └── artifacts/                    # Informes y modelos de cada run
 ├── notebooks/
 │   ├── 01_exploration_raw.ipynb      # Exploración (entregable)
 │   ├── 02_gold_sample.ipynb          # Muestra Entrega 02 (entregable)
