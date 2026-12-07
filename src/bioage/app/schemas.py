@@ -14,7 +14,7 @@ In order of use:
 # Imports
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, PrivateAttr, model_validator
 from pydantic.fields import FieldInfo
 
 from bioage.app.pdf_reader.convert_units import unit_factor
@@ -36,14 +36,16 @@ class RequestModel(BaseModel):
 class AppError(Exception):
     """No age can be calculated, for a reason the user has to know."""
 
-    def __init__(self, code: ErrorCode) -> None:
-        """Keep the code of the reason.
+    def __init__(self, code: ErrorCode, log: dict[str, object] | None = None) -> None:
+        """Keep the code of the reason, and what only the logs see.
 
         Args:
             code: Code of the reason.
+            log: Fields for the line of the request, never shown to the user (e.g. {"reason": "no_text"}).
         """
         super().__init__(code)
         self.code = code
+        self.log = log or {}
 
 
 class OddValue(RequestModel):
@@ -82,6 +84,12 @@ class Reading(BaseModel):
     sex: Literal[*CATEGORICAL_LEVELS["sex"]] | None
     age: int | None
     odd: list[OddValue]
+    _counts: dict[str, int] = PrivateAttr(default_factory=dict)  # for the logs, not sent
+
+    @property
+    def counts(self) -> dict[str, int]:
+        """Counts of the reading for the logs: Routine values missing, Extras and values with an unknown unit."""
+        return self._counts
 
 
 def answer_range(variable: str) -> FieldInfo:

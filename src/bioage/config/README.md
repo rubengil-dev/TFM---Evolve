@@ -14,6 +14,7 @@ Files within this folder contain internal configuration.
 - `plausible_ranges.py` : Removes data artifacts (not illness data).
 - `phenoage.py`         : PhenoAge published constants and units.
 - `tracking.py`         : MLflow experiment, registered models, aliases and promotion.
+- `monitoring.py`       : Alerts and drift of the app, from its logs.
 
 PDF reader (`app/pdf_reader/`):
 

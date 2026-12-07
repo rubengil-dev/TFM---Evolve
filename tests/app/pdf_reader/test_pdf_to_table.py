@@ -1,6 +1,6 @@
 """Tests: App - PDF → rows of cells.
 
-- Not a PDF, or a PDF without text (a scan) → unreadable
+- Not a PDF, or a PDF without text (a scan) → unreadable, with its reason for the logs
 - Pieces on almost the same baseline → one row; wide gaps → cells
 - A small digit raised right after a number → superscript ("10^3"); slightly raised → not
 - Rows come from top to bottom, also across pages
@@ -36,31 +36,35 @@ def width(text: str, size: float) -> float:
 
 
 def test_not_a_pdf_is_unreadable() -> None:
-    with pytest.raises(AppError, match="unreadable"):
+    with pytest.raises(AppError, match="unreadable") as error:
         pdf_to_table(b"%PDF- not really")
+    assert error.value.log == {"reason": "damaged"}
 
 
 def test_pdf_without_text_is_unreadable() -> None:
     document = pymupdf.open()
     document.new_page()
-    with pytest.raises(AppError, match="unreadable"):
+    with pytest.raises(AppError, match="unreadable") as error:
         pdf_to_table(document.tobytes())
+    assert error.value.log == {"reason": "no_text"}
 
 
 def test_pdf_with_password_is_unreadable() -> None:
     document = pymupdf.open()
     document.new_page().insert_text((40, 100), FILLER)
     locked = document.tobytes(encryption=pymupdf.PDF_ENCRYPT_AES_256, owner_pw="owner", user_pw="user")
-    with pytest.raises(AppError, match="unreadable"):
+    with pytest.raises(AppError, match="unreadable") as error:
         pdf_to_table(locked)
+    assert error.value.log == {"reason": "damaged"}
 
 
 @pytest.mark.parametrize("damage", ["cut in half", "zeros inside"])
 def test_damaged_pdf_is_unreadable(damage: str) -> None:
     whole = make_pdf([(40, 100, "Glucosa", 10)])
     damaged = whole[: len(whole) // 2] if damage == "cut in half" else whole[:200] + b"\0" * 300 + whole[500:]
-    with pytest.raises(AppError, match="unreadable"):
+    with pytest.raises(AppError, match="unreadable") as error:
         pdf_to_table(damaged)
+    assert error.value.log["reason"] in {"damaged", "no_text"}  # MuPDF may mend part of it
 
 
 def test_row_split_into_cells() -> None:
