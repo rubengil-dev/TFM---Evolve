@@ -94,9 +94,11 @@ TFM/
 │   ├── tsconfig.json                 # TypeScript raíz
 │   ├── tsconfig.node.json            # TypeScript de Vite
 │   └── vite.config.ts                # Vite
-├── mlflow/                         # MLflow (en git)
+├── mlflow/                           # MLflow (en git)
 │   ├── mlflow.db                     # Runs y registro de modelos
 │   └── artifacts/                    # Informes y modelos de cada run
+├── monitoring/
+│   └── baseline.json                 # Baseline del drift
 ├── notebooks/
 │   ├── 01_exploration_raw.ipynb      # Exploración (entregable)
 │   ├── 02_gold_sample.ipynb          # Muestra Entrega 02 (entregable)
@@ -123,6 +125,8 @@ TFM/
 │       │   ├── calculate.py          # Cálculo del resultado
 │       │   ├── correct.py            # Valores corregidos
 │       │   ├── logs.py               # Logs sin datos
+│       │   ├── monitor.py            # Métricas, alertas y drift
+│       │   ├── cmd_monitor.py        # Comando bioage-monitor
 │       │   ├── pdf_reader/           # Lector del PDF
 │       │   │   ├── __init__.py
 │       │   │   ├── read_pdf.py       # Lectura del PDF
@@ -146,6 +150,7 @@ TFM/
 │       │   ├── corrections.py        # Correcciones CDC
 │       │   ├── gold_columns.py       # Columnas de Gold
 │       │   ├── model_levels.py       # Variables por nivel
+│       │   ├── monitoring.py         # Alertas y drift
 │       │   ├── nhanes_codes.py       # Códigos de cuestionarios
 │       │   ├── paths.py              # Rutas
 │       │   ├── pdf_settings.py       # Lectura del PDF

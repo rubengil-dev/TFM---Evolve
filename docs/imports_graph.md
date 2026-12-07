@@ -8,9 +8,11 @@ flowchart LR
   subgraph app
     app_api[api]
     app_calculate[calculate]
+    app_cmd_monitor[cmd_monitor]
     app_cmd_predict[cmd_predict]
     app_correct[correct]
     app_logs[logs]
+    app_monitor[monitor]
     app_pdf_reader_convert_units[pdf_reader/convert_units]
     app_pdf_reader_estimate_missing[pdf_reader/estimate_missing]
     app_pdf_reader_extract_values[pdf_reader/extract_values]
@@ -64,6 +66,9 @@ flowchart LR
   app_calculate --> app_schemas
   app_calculate --> app_utils
   app_calculate --> app_validation
+  app_cmd_monitor --> app_monitor
+  app_cmd_monitor --> app_pdf_reader_read_pdf
+  app_cmd_monitor --> app_schemas
   app_cmd_predict --> app_calculate
   app_cmd_predict --> app_predict
   app_cmd_predict --> app_schemas
@@ -85,6 +90,7 @@ flowchart LR
   app_pdf_reader_read_pdf --> app_pdf_reader_read_patient
   app_pdf_reader_read_pdf --> app_pdf_reader_standardize_names
   app_pdf_reader_read_pdf --> app_schemas
+  app_pdf_reader_read_pdf --> app_utils
   app_pdf_reader_read_pdf --> app_validation
   app_predict --> modeling_s4_biological_age
   app_predict --> modeling_s6_group_years

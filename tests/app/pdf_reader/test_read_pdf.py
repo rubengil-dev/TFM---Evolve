@@ -4,7 +4,9 @@
 - The mark of a PDF can be within the first bytes, not later
 - Not a blood test (no biomarker, no lab section) → unreadable; a blood test without our values → too_few
 - A PDF without age is accepted (the front asks for it); one out of the ages → too young or too old
-- More values missing than the most given → too_few; impossible values count as there and go to odd
+- More values missing than the most given → too_few, with the counts for the logs; impossible values count as
+  there and go to odd
+- A reading keeps its counts for the logs: Routine missing, Extras and values with an unknown unit
 - A value with an unknown unit is left out; an impossible one is shown as the lab writes it
 - Each real PDF of private/ still gives the values checked by hand (skipped without private/)
 """
@@ -22,7 +24,7 @@ from bioage.app.schemas import AppError, OddValue
 from bioage.config.app import MAX_AGE, MIN_AGE
 from bioage.config.paths import REAL_PDF_VALUES, REAL_PDFS
 from bioage.config.pdf_settings import PDF_MARK_WITHIN
-from made_up import LAB_VALUES, blood_test_pdf
+from made_up import LAB_ROWS, LAB_VALUES, blood_test_pdf
 
 MOST = 8  # Routine values that can be missing in these tests
 ALL = 99  # no value is too few: a real PDF is compared whole
@@ -39,8 +41,9 @@ def test_mark_within_the_first_bytes_is_accepted() -> None:
 
 
 def test_mark_too_late_is_refused() -> None:
-    with pytest.raises(AppError, match="unreadable"):
+    with pytest.raises(AppError, match="unreadable") as error:
         read_pdf(b" " * PDF_MARK_WITHIN + blood_test_pdf(), MOST)
+    assert error.value.log == {"reason": "not_pdf"}
 
 
 @pytest.mark.parametrize(
@@ -56,8 +59,9 @@ def test_not_a_blood_test_or_one_without_values(lines: list[str], code: str) -> 
     page = document.new_page()
     for place, line in enumerate([*lines, "texto de relleno " * 8]):
         page.insert_text((40, 100 + 15 * place), line, fontsize=10)
-    with pytest.raises(AppError, match=code):
+    with pytest.raises(AppError, match=code) as error:
         read_pdf(document.tobytes(), MOST)
+    assert error.value.log.get("reason") == ("not_lab" if code == "unreadable" else None)
 
 
 def test_pdf_without_age_is_accepted() -> None:
@@ -74,10 +78,18 @@ def test_age_out_of_the_model_is_refused(age: int, code: str) -> None:
 def test_too_many_values_missing(dropped: int, most: int, fine: bool) -> None:
     pdf = blood_test_pdf(dict(list(LAB_VALUES.items())[dropped:]))
     if fine:
-        read_pdf(pdf, most)
+        assert read_pdf(pdf, most).counts == {"missing": dropped, "extras": 0, "unknown_unit": 0}
     else:
-        with pytest.raises(AppError, match="too_few"):
+        with pytest.raises(AppError, match="too_few") as error:
             read_pdf(pdf, most)
+        assert error.value.log == {"missing": dropped, "extras": 0, "unknown_unit": 0}
+
+
+def test_values_with_an_unknown_unit_are_counted(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(LAB_ROWS, "glucose", ("Glucosa", "mg/cucharada"))
+    monkeypatch.setitem(LAB_ROWS, "urea", ("Urea", "mg/cucharada"))
+    reading = read_pdf(blood_test_pdf({**LAB_VALUES, "ggt": 30}), MOST)
+    assert reading.counts == {"missing": 2, "extras": 1, "unknown_unit": 2}
 
 
 def test_impossible_values_go_to_odd_and_count_as_there() -> None:

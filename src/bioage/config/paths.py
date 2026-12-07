@@ -28,6 +28,10 @@ FRONTEND_BUILD = ROOT / "frontend" / "dist"
 REAL_PDFS = ROOT / "private"
 REAL_PDF_VALUES = REAL_PDFS / "values"
 
+# Monitoring: baseline of the drift (counts only) and logs exported from the hosting
+MONITORING = ROOT / "monitoring"
+MONITORING_BASELINE = MONITORING / "baseline.json"
+
 # Outputs
 BRONZE_MANIFEST = BRONZE / "manifest.csv"
 SILVER_RAW = SILVER / "silver_raw.parquet"

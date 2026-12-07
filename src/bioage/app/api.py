@@ -100,8 +100,7 @@ async def post_read(request: Request, mode: Mode) -> Reading:
     note(request, mode=mode)
     most = max_missing(request.app.state.bundles, mode)
     reading = await run_in_threadpool(read_pdf, await body_in_memory(request), most)
-    known = set(reading.lab_values) | {odd.variable for odd in reading.odd}
-    note(request, missing=routine_missing(known), extras=extras_known(known))
+    note(request, **reading.counts)
     return reading
 
 
@@ -121,7 +120,7 @@ async def body_in_memory(request: Request) -> bytes:
     async for chunk in request.stream():
         body += chunk
         if len(body) > MAX_PDF_MB * 1024**2:
-            raise AppError("unreadable")
+            raise AppError("unreadable", log={"reason": "too_big"})
     return bytes(body)
 
 
@@ -178,7 +177,7 @@ def tell_error(request: Request, error: AppError) -> JSONResponse:
     Returns:
         Answer with the code.
     """
-    note(request, error=error.code)
+    note(request, error=error.code, **error.log)
     return JSONResponse({"error": error.code}, status_code=422)
 
 
